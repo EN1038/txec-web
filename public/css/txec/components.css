@@ -1,0 +1,135 @@
+/* 
+  TXEC Common Components Styles
+  Organized for Traditional Laravel (Direct public access)
+*/
+
+/* --- Section Header --- */
+.tx-section-header {
+    margin-bottom: 3rem;
+}
+.tx-section-header.centered {
+    text-align: center;
+}
+.tx-section-eyebrow {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+}
+.tx-section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+.tx-section-title .accent {
+    color: var(--red);
+}
+.tx-section-subtitle {
+    font-size: 1.125rem;
+    color: #4B5563;
+    max-width: 800px;
+    line-height: 1.6;
+}
+.tx-section-header.centered .tx-section-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- Benefit Card --- */
+.tx-benefit-card {
+    background: #fff;
+    padding: 2rem 1.5rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    border: 1px solid #f3f4f6;
+    transition: all 0.2s;
+    height: 100%;
+    text-align: center;
+}
+.tx-benefit-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+.tx-benefit-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.tx-benefit-icon.red { background: var(--red); }
+.tx-benefit-icon.blue { background: var(--blue); }
+
+.tx-benefit-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+.tx-benefit-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* --- CTA Block --- */
+.tx-cta-section {
+    background: linear-gradient(135deg, var(--navy) 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 6rem 0;
+    text-align: center;
+    margin: 4rem 0;
+}
+.tx-cta-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+.tx-cta-desc {
+    font-size: 1.25rem;
+    opacity: 0.9;
+    margin-bottom: 2.5rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.tx-cta-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .tx-cta-section {
+        padding: 4rem 0;
+        margin: 2rem 0 0; /* Remove bottom margin */
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .tx-cta-title {
+        font-size: 1.75rem;
+    }
+    .tx-cta-desc {
+        font-size: 1rem;
+    }
+    .tx-cta-btns {
+        flex-direction: column;
+        align-items: center; /* Center buttons */
+        gap: 12px;
+    }
+    .tx-cta-btns .cta-btn {
+        width: 100%;
+        max-width: 320px; /* Limit width for better centering look */
+        text-align: center;
+    }
+}

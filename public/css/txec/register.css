@@ -1,0 +1,44 @@
+/* REGISTRATION PAGE SPECIFIC STYLES */
+
+.page-wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.form-section { background: #fff; border-radius: 20px; padding: 48px; margin: 40px auto; box-shadow: 0 4px 24px rgba(0,0,0,0.05); }
+.form-header-badge { display: inline-block; background: var(--light-bg); color: var(--blue); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+.sec-title { font-size: 28px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+.sec-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 40px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { display: block; font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.form-group label .req { color: var(--red); }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #E5E7EB; outline: none; font-family: inherit; font-size: 14px; transition: border-color 0.15s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); }
+
+.interest-section { margin-bottom: 40px; }
+.interest-title { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 20px; }
+
+.step-interest-block { margin-bottom: 16px; border-radius: 12px; border: 1.5px solid #E5E7EB; overflow: hidden; }
+.step-interest-head { padding: 12px 16px; font-size: 14px; font-weight: 800; color: #fff; }
+.step-interest-head.s1 { background: var(--blue); }
+.step-interest-head.s2 { background: #7C3AED; }
+.step-interest-head.s3 { background: #EA580C; }
+.step-interest-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #fff; }
+
+.cb-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); cursor: pointer; }
+.cb-item input { width: 18px; height: 18px; cursor: pointer; }
+
+.pdpa-box { background: #F9FAFB; padding: 24px; border-radius: 12px; margin-bottom: 32px; font-size: 14px; color: var(--text-muted); line-height: 1.7; border: 1px solid #F3F4F6; }
+.pdpa-item { display: flex; gap: 12px; margin-bottom: 10px; }
+.pdpa-item input { margin-top: 3px; }
+
+.btn-submit { background: var(--navy); color: #fff; padding: 16px 32px; border: none; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; transition: all 0.2s; width: 100%; display: block; }
+.btn-submit:hover { background: #0f1f5e; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(25,44,132,0.2); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .form-section { padding: 32px 20px; margin: 20px auto; }
+  .sec-title { font-size: 24px; }
+  .form-grid { grid-template-columns: 1fr; gap: 16px; }
+  .step-interest-body { grid-template-columns: 1fr; }
+  .pdpa-box { padding: 16px; font-size: 13px; }
+}

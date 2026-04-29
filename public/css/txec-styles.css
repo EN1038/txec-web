@@ -1,0 +1,20 @@
+/* TXEC Global Stylesheet - Modularized Version */
+
+/* 1. Variables & Base Settings */
+@import url('txec/variables.css');
+
+/* 2. Layout Components (Navbar, Footer, Mobile Nav) */
+@import url('txec/layout.css');
+
+/* 3. Hero Sections */
+@import url('txec/hero.css');
+
+/* 4. Common UI Components (Cards, Buttons, Stats) */
+@import url('txec/components.css');
+
+/* 5. Page Specific Styles */
+@import url('txec/home.css');
+@import url('txec/about.css');
+@import url('txec/services.css');
+@import url('txec/packages.css');
+@import url('txec/register.css');

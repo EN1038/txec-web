@@ -1,0 +1,36 @@
+:root {
+  --navy:      #192C84;   /* Main: Navy Blue */
+  --red:       #BF1319;   /* Main: Red */
+  --blue:      #1D66B0;   /* Secondary: Blue */
+  --orange:    #FE4D3F;   /* Secondary: Orange-Red */
+  --gray:      #ACADB0;   /* Secondary: Gray */
+  --white:     #FFFFFF;
+  --light-bg:  #EEF3FB;
+  --dark:      #0D0D1A;
+  --text:      #1a1a2e;
+  --text-muted:#6B7280;
+}
+
+/* BASE RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif;
+}
+
+input, select, textarea, button {
+  font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif !important;
+}
+::placeholder {
+  font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif !important;
+  opacity: 0.6;
+}
+
+body {
+  font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif;
+  background: var(--white);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
