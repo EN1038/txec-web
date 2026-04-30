@@ -6,7 +6,7 @@
 }
 .index-hero::before { content: ''; position: absolute; inset: 0; background: rgba(8, 16, 64, 0.54); }
 .index-hero-left { flex: 1; max-width: 560px; position: relative; z-index: 1; }
-.hero-logo-img { height: 130px; max-width: 100%; width: auto; margin-bottom: 20px; mix-blend-mode: screen; }
+.hero-logo-img { height: 65px; max-width: 100%; width: auto; margin-bottom: 20px; mix-blend-mode: screen; }
 .hero-title { font-size: 32px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 16px; }
 .hero-tagline { font-size: 18px; color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 32px; }
 .hero-cta-row { display: flex; gap: 14px; }
@@ -24,7 +24,37 @@
 .form-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
 .form-sub { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 24px; }
 .form-label { display: block; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; text-transform: uppercase; }
-.form-select { width: 100%; padding: 11px 14px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; margin-bottom: 14px; outline: none; font-family: inherit; }
+.form-select { 
+  width: 100%; 
+  padding: 12px 16px; 
+  border-radius: 10px; 
+  border: 1.5px solid rgba(255,255,255,0.25); 
+  background: rgba(255,255,255,0.1); 
+  color: #fff; 
+  margin-bottom: 14px; 
+  outline: none; 
+  font-family: inherit; 
+  font-size: 15px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 18px;
+  transition: all 0.2s ease;
+}
+.form-select:hover {
+  background-color: rgba(255,255,255,0.15);
+  border-color: rgba(255,255,255,0.4);
+}
+.form-select:focus {
+  border-color: rgba(255,255,255,0.6);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+}
+.form-select option {
+  background-color: var(--navy);
+  color: #fff;
+}
 .btn-next { width: 100%; padding: 13px; background: var(--red); color: #fff; border: none; border-radius: 9px; font-size: 15px; font-weight: 800; cursor: pointer; transition: background 0.15s; }
 .btn-next:hover { background: #a01016; }
 
@@ -35,19 +65,12 @@
 .stat-label { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; opacity: 0.6; text-transform: uppercase; }
 .stat-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.1); }
 
-/* BENEFITS GRID */
-.benefits { padding: 80px 0; background: #fff; }
+/* BENEFITS GRID (Premium 3-2 Layout) */
+.benefits { padding: 100px 0; background: #fcfdfe; position: relative; overflow: hidden; }
 .benefits-grid-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px; }
-.benefit-card { background: #fff; border-radius: 20px; padding: 32px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); text-align: center; border: 1px solid #f3f4f6; transition: all 0.2s; }
-.benefit-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
-.benefit-icon { width: 64px; height: 64px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; }
-.benefit-icon.icon-red { background: var(--red); }
-.benefit-title { font-size: 18px; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
-.benefit-desc { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
-
 .benefits-grid-bottom { 
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; 
-  max-width: 840px; margin: 0 auto; 
+  max-width: 800px; margin: 0 auto; 
 }
 
 /* SERVICES CTA ROW */

@@ -29,7 +29,7 @@
         <div class="form-sub">สมัครสมาชิกได้เลย — ฟรี ไม่มีค่าใช้จ่าย</div>
         <label class="form-label">สมัครเพื่อรับ Proposal ที่เหมาะกับองค์กร</label>
         <select class="form-select" id="heroRegion">
-          <option value="" disabled selected>— เลือกภูมิภาค —</option>
+          <option value="" disabled selected>เลือกภูมิภาค</option>
           <option>กรุงเทพมหานคร</option>
           <option>ภาคกลาง</option>
           <option>ภาคเหนือ</option>
@@ -37,7 +37,7 @@
           <option>ภาคใต้</option>
         </select>
         <select class="form-select" id="heroIndustry">
-          <option value="" disabled selected>— เลือกอุตสาหกรรม —</option>
+          <option value="" disabled selected>เลือกอุตสาหกรรม</option>
           <option>การเงิน / ธนาคาร / ประกันภัย</option>
           <option>ภาครัฐ / รัฐวิสาหกิจ</option>
           <option>พลังงาน / สาธารณูปโภค</option>
@@ -48,7 +48,14 @@
           <option>โลจิสติกส์ / ขนส่ง</option>
           <option>อื่นๆ</option>
         </select>
-        <button class="btn-next" onclick="goToRegForm()">ถัดไป →</button>
+        <button class="btn-next" onclick="goToRegForm()"
+          style="display:flex;align-items:center;justify-content:center;gap:8px;">
+          ถัดไป
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
   </section>
@@ -90,42 +97,26 @@
       <x-txec.section-header title="Member Benefits" centered />
 
       <div class="benefits-grid-top">
-        <x-txec.benefit-card title="Price" desc="ราคาพิเศษเฉพาะสมาชิก สำหรับทุกบริการ Cybersecurity" color="red">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
-            <path
-              d="M12.5 6.9c1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-.53.12-1.03.3-1.48.54l1.47 1.47c.41-.17.91-.27 1.51-.27zM5.33 4.06L4.06 5.33 7.5 8.77c0 2.08 1.56 3.21 3.91 3.91l3.51 3.51c-.34.48-1.05.91-2.42.91-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c.96-.18 1.82-.55 2.45-1.12l2.22 2.22 1.27-1.27L5.33 4.06z" />
-          </svg>
+        <x-txec.benefit-card title="ราคาพิเศษสมาชิก" desc="เข้าถึงบริการ Cybersecurity ชั้นนำในราคาพิเศษเฉพาะสมาชิก ประหยัดกว่าราคาปกติอย่างมีนัยสำคัญ" color="red">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
         </x-txec.benefit-card>
 
-        <x-txec.benefit-card title="Sharing" desc="แลกเปลี่ยนข้อมูลกับคู่คุณภาพระหว่างองค์กร" color="red">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
-            <path
-              d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-          </svg>
+        <x-txec.benefit-card title="Community Sharing" desc="แลกเปลี่ยน Threat Intelligence กับองค์กรสมาชิกอื่นในชุมชน เสริมพลังการป้องกันแบบรวมกลุ่ม" color="red">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
         </x-txec.benefit-card>
 
-        <x-txec.benefit-card title="News" desc="ได้รับข้อมูลข่าวสารใหม่ๆ ก่อนใคร" color="red">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
-            <path
-              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-          </svg>
+        <x-txec.benefit-card title="ข่าวสารก่อนใคร" desc="รับข้อมูลภัยคุกคาม แจ้งเตือน และ IOC ก่อนเผยแพร่สู่สาธารณะ เพื่อรับมือได้ทันเวลา" color="red">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg>
         </x-txec.benefit-card>
       </div>
 
       <div class="benefits-grid-bottom">
-        <x-txec.benefit-card title="Report" desc="ได้รับรายงานสรุปผลพิเศษเฉพาะสมาชิก" color="blue">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
-            <path
-              d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
-          </svg>
+        <x-txec.benefit-card title="Exclusive Reports" desc="รายงานเชิงลึกเฉพาะสมาชิก วิเคราะห์ภัยคุกคามรายเดือนและรายไตรมาส" color="blue">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
         </x-txec.benefit-card>
 
-        <x-txec.benefit-card title="Workshop & Training" desc="กิจกรรม Workshop, Training พิเศษเพื่อเพิ่มความรู้"
-          color="blue">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="white">
-            <path
-              d="M20 17.17V4c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v13c0 1.1.9 2 2 2h14.17l3.54 3.54 1.41-1.41-3.12-3.13zM4 4h14v11.17L16.17 13H4V4zm0 9h10l2 2H4v-2zm6-6H4V5h6v2zm8 0h-6V5h6v2z" />
-          </svg>
+        <x-txec.benefit-card title="Workshop & Training" desc="กิจกรรม Workshop และ Training พิเศษสำหรับทีม Security ปีละ 4+ ครั้ง" color="blue">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
         </x-txec.benefit-card>
       </div>
     </div>
@@ -139,7 +130,10 @@
 
       <div class="base-banner">
         <div class="base-banner-label">
-          <div class="eyebrow">🎁 บริการพื้นฐาน</div>
+          <div class="eyebrow" style="display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+            บริการพื้นฐาน
+          </div>
           <div class="title">ทุกสมาชิกได้รับทันที</div>
         </div>
         <div class="base-tags">
@@ -152,8 +146,43 @@
       </div>
 
       <div class="pkg-carousel-wrap">
-        <button class="pkg-carousel-arrow prev" id="idxPrev" onclick="idxSlide(-1)">&#8249;</button>
-        <button class="pkg-carousel-arrow next" id="idxNext" onclick="idxSlide(1)">&#8250;</button>
+        <button class="pkg-carousel-arrow prev" id="idxPrev" onclick="idxSlide(-1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="pkg-carousel-arrow next" id="idxNext" onclick="idxSlide(1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <style>
+          .pkg-carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy);
+            transition: all 0.2s;
+          }
+
+          .pkg-carousel-dots {
+            display: none;
+          }
+        </style>
 
         <div class="packages-grid" id="idxTrack" onscroll="idxUpdateDots()">
 
@@ -186,8 +215,14 @@
       <div class="pkg-carousel-dots" id="idxDots"></div>
 
       <div class="services-cta-row">
-        <a href="{{ url('/packages') }}" class="svc-cta-btn primary">📋 ดูบริการทั้งหมด & เปรียบเทียบแพ็คเกจ</a>
-        <a href="{{ url('/about#contact') }}" class="svc-cta-btn outline">💬 ปรึกษาทีมงาน</a>
+        <a href="{{ url('/packages') }}" class="svc-cta-btn primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+          ดูบริการทั้งหมด & เปรียบเทียบแพ็คเกจ
+        </a>
+        <a href="{{ url('/about#contact') }}" class="svc-cta-btn outline">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.1a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          ปรึกษาทีมงาน
+        </a>
       </div>
     </div>
   </section>
@@ -235,14 +270,33 @@
     })();
 
     function goToRegForm() {
-      var region = document.getElementById('heroRegion').value;
-      var industry = document.getElementById('heroIndustry').value;
+      var regionEl = document.getElementById('heroRegion');
+      var industryEl = document.getElementById('heroIndustry');
+      var region = regionEl.value;
+      var industry = industryEl.value;
+
+      if (!region || !industry) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'ข้อมูลไม่ครบถ้วน',
+          text: 'กรุณาเลือกภูมิภาคและอุตสาหกรรมให้ครบถ้วน',
+          confirmButtonColor: '#002C6A',
+          confirmButtonText: 'ตกลง'
+        });
+        if (!region) regionEl.style.borderColor = 'var(--red)';
+        if (!industry) industryEl.style.borderColor = 'var(--red)';
+        return;
+      }
+
       var url = '{{ url('/register') }}';
       var params = [];
-      if (region) params.push('region=' + encodeURIComponent(region));
-      if (industry) params.push('industry=' + encodeURIComponent(industry));
-      if (params.length) url += '?' + params.join('&');
-      window.location.href = url;
+      params.push('region=' + encodeURIComponent(region));
+      params.push('industry=' + encodeURIComponent(industry));
+      window.location.href = url + '?' + params.join('&');
     }
+
+    // Reset border color on change
+    document.getElementById('heroRegion').addEventListener('change', function () { this.style.borderColor = ''; });
+    document.getElementById('heroIndustry').addEventListener('change', function () { this.style.borderColor = ''; });
   </script>
 @endsection

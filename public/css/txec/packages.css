@@ -1,8 +1,90 @@
 /* PACKAGES PAGE SPECIFIC STYLES */
 
-.benefits-section { background: var(--light-bg); padding: 64px 0 72px; }
-.benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
-.benefits-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 680px; margin: 0 auto; }
+.benefits-section { 
+    background: #f8fafc; 
+    padding: 100px 0; 
+    position: relative; 
+    overflow: hidden; 
+}
+.benefits-section::before {
+    content: ''; position: absolute; width: 500px; height: 500px; 
+    background: radial-gradient(circle, rgba(191,19,25,0.05) 0%, transparent 70%);
+    top: -200px; left: -200px; border-radius: 50%; pointer-events: none;
+}
+
+.benefits-grid { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 24px; 
+    margin-bottom: 24px; 
+}
+.benefits-grid-2 { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 24px; 
+    max-width: 760px; 
+    margin: 0 auto; 
+}
+
+/* --- Benefit Card Upgrade --- */
+.tx-benefit-card {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 40px 30px;
+    border-radius: 24px;
+    box-shadow: 0 4px 20px rgba(25,44,132,0.03);
+    border: 1px solid #f1f5f9;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    height: 100%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    opacity: 1; /* Ensure visible by default */
+}
+
+.tx-benefit-card.revealed { 
+    opacity: 1; 
+    transform: translateY(0); 
+}
+
+.tx-benefit-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(25,44,132,0.08);
+    border-color: rgba(25,44,132,0.1);
+    background: #fff;
+}
+
+.tx-benefit-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 2px solid transparent;
+}
+.tx-benefit-card:hover .tx-benefit-icon {
+    transform: rotate(-8deg) scale(1.1);
+    background: transparent !important;
+}
+
+.tx-benefit-icon.red { background: #b91c1c; color: #fff; }
+.tx-benefit-card:hover .tx-benefit-icon.red { border-color: #b91c1c; color: #b91c1c; }
+
+.tx-benefit-icon.blue { background: #0369a1; color: #fff; }
+.tx-benefit-card:hover .tx-benefit-icon.blue { border-color: #0369a1; color: #0369a1; }
+
+.tx-benefit-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+.tx-benefit-desc {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.7;
+}
 
 .base-banner-wrap { padding: 0; margin-bottom: 40px; }
 .base-banner { background: linear-gradient(135deg, var(--navy), #0f1f6e); border-radius: 14px; padding: 20px 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; box-shadow: 0 4px 20px rgba(25,44,132,0.15); }
@@ -67,17 +149,6 @@
 .cat-row td { background: #F3F4F6 !important; font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; padding: 10px 16px; }
 .popular-col { background: #FFF5F5 !important; border-left: 1px solid #FEE2E2; border-right: 1px solid #FEE2E2; }
 .popular-col-head { background: var(--red) !important; }
-
-/* ══ CTA SECTION ══ */
-.cta-section { background: linear-gradient(135deg, var(--navy) 0%, #0f1f6e 100%); padding: 80px 80px; text-align: center; color: #fff; }
-.cta-section h2 { font-size: 32px; font-weight: 800; margin-bottom: 16px; color: #fff; }
-.cta-section p { font-size: 17px; color: rgba(255,255,255,0.7); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.7; }
-.cta-btn-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-.cta-btn { padding: 14px 36px; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; display: inline-block; transition: all 0.2s; }
-.cta-btn.white { background: #fff; color: var(--navy); }
-.cta-btn.white:hover { background: #e8edf8; transform: translateY(-2px); box-shadow: 0 4px 16px rgba(255,255,255,0.2); }
-.cta-btn.outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.4); }
-.cta-btn.outline:hover { border-color: #fff; background: rgba(255,255,255,0.1); transform: translateY(-2px); }
 
 /* RESPONSIVE */
 @media (max-width: 1024px) {

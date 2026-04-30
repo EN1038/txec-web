@@ -22,8 +22,8 @@
                 </a>
                 <div class="m-nav-sub">
                     <a href="{{ url('/about#what') }}">TXEC คืออะไร</a>
-                    <a href="{{ url('/about#vision') }}">Vision & Mission</a>
-                    <a href="{{ url('/about#team') }}">ทีมงานของเรา</a>
+                    <a href="{{ url('/about#vision') }}">Vision</a>
+                    <a href="{{ url('/about#mission') }}">Mission</a>
                 </div>
             </div>
         </div>
@@ -36,17 +36,24 @@
                 </a>
                 <div class="m-nav-sub">
                     <a href="{{ url('/services#base') }}">บริการพื้นฐาน (ฟรี)</a>
-                    <a href="{{ url('/services#s1') }}">Intelligence & Protection</a>
-                    <a href="{{ url('/services#s2') }}">Active Defense</a>
+                    <a href="{{ url('/services#s1') }}">Step 1 — Intelligence & Protection</a>
+                    <a href="{{ url('/services#s2') }}">Step 2 — Active Defense</a>
+                    <a href="{{ url('/services#s3') }}">Step 3 — Full Response</a>
                 </div>
             </div>
         </div>
 
         <div class="m-nav-section">
-            <a href="{{ route('txec.packages') }}" class="m-nav-link {{ Request::routeIs('txec.packages') ? 'active' : '' }}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                <span>แพ็คเกจสมาชิก</span>
-            </a>
+            <div class="m-nav-group">
+                <a href="{{ route('txec.packages') }}" class="m-nav-link {{ Request::routeIs('txec.packages') ? 'active' : '' }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <span>สมาชิก</span>
+                </a>
+                <div class="m-nav-sub">
+                    <a href="{{ url('/packages#benefits') }}">สิทธิประโยชน์ (Benefit)</a>
+                    <a href="{{ url('/packages#packages') }}">แพ็คเกจ (Package)</a>
+                </div>
+            </div>
         </div>
 
         <div class="m-nav-section">

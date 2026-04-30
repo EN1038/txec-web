@@ -5,16 +5,17 @@
 ])
 
 @php
-    $chipClass = match($step) {
+    $stepVal = (string)$step;
+    $chipClass = match($stepVal) {
         'base' => 'base-chip',
-        1 => 'chip-s1',
-        2 => 'chip-s2',
-        3 => 'chip-s3',
+        '1' => 'chip-s1',
+        '2' => 'chip-s2',
+        '3' => 'chip-s3',
         default => ''
     };
 @endphp
 
-<div class="step-chip {{ $chipClass }}">
+<div {{ $attributes->merge(['class' => "step-chip $chipClass"]) }}>
     <span class="step-num">{{ $icon ?? $step }}</span>
     {{ $title }}
 </div>

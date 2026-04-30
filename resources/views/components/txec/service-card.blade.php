@@ -6,31 +6,32 @@
 ])
 
 @php
-    $stepClass = match($step) {
-        1 => 'blue',
-        2 => 'purple',
-        3 => 'amber',
+    $stepVal = (string)$step;
+    $stepClass = match($stepVal) {
+        '1' => 'blue',
+        '2' => 'purple',
+        '3' => 'orange',
         default => 'blue'
     };
 
-    $iconClass = match($step) {
-        1 => 'icon-s1',
-        2 => 'icon-s2',
-        3 => 'icon-s3',
+    $iconClass = match($stepVal) {
+        '1' => 'icon-s1',
+        '2' => 'icon-s2',
+        '3' => 'icon-s3',
         default => 'icon-s1'
     };
 
-    $tagClass = match($step) {
-        1 => 'tag-s1',
-        2 => 'tag-s2',
-        3 => 'tag-s3',
+    $tagClass = match($stepVal) {
+        '1' => 'tag-s1',
+        '2' => 'tag-s2',
+        '3' => 'tag-s3',
         default => 'tag-s1'
     };
     
-    $iconColor = match($step) {
-        1 => '#1D66B0',
-        2 => '#7C3AED',
-        3 => '#EA580C',
+    $iconColor = match($stepVal) {
+        '1' => '#1D66B0',
+        '2' => '#7C3AED',
+        '3' => '#EA580C',
         default => '#1D66B0'
     };
 @endphp
