@@ -72,7 +72,7 @@
 
             <div class="step-interest-block">
               <div class="step-interest-head s1">
-                <span style="font-size:14px;">①</span> Step 1 — Intelligence & Protection
+                Step 1 — Intelligence & Protection
               </div>
               <div class="step-interest-body">
                 <label class="cb-item"><input type="checkbox" name="interests[]" value="VA SCAN"> VA SCAN</label>
@@ -90,7 +90,7 @@
 
             <div class="step-interest-block">
               <div class="step-interest-head s2">
-                <span style="font-size:14px;">②</span> Step 2 — Active Defense
+                Step 2 — Active Defense
               </div>
               <div class="step-interest-body">
                 <label class="cb-item"><input type="checkbox" name="interests[]" value="Pentest"> Penetration
@@ -108,7 +108,7 @@
 
             <div class="step-interest-block">
               <div class="step-interest-head s3">
-                <span style="font-size:14px;">③</span> Step 3 — Full Response
+                Step 3 — Full Response
               </div>
               <div class="step-interest-body">
                 <label class="cb-item"><input type="checkbox" name="interests[]" value="Cyber Drill"> Cyber Drill
@@ -140,8 +140,7 @@
           </div>
 
           <div class="submit-row">
-            <button type="submit" class="btn-submit" id="submitBtn">ส่งข้อมูลสมัครสมาชิก <span
-                style="margin-left:4px;">→</span></button>
+            <button type="submit" class="btn-submit" id="submitBtn">ส่งข้อมูลสมัครสมาชิก</button>
             <p class="submit-note">เจ้าหน้าที่จะติดต่อกลับหาท่านภายใน 1-2 วันทำการ</p>
           </div>
         </form>
@@ -285,7 +284,7 @@
           }).catch(function (error) {
             console.error('Error:', error);
             submitBtn.disabled = false;
-            submitBtn.innerHTML = 'ส่งข้อมูลสมัครสมาชิก <span style="margin-left:4px;">→</span>';
+            submitBtn.innerHTML = 'ส่งข้อมูลสมัครสมาชิก';
             Swal.fire({
               icon: 'error',
               title: 'เกิดข้อผิดพลาด',
