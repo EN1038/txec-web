@@ -1,6 +1,6 @@
 /* Standard Page Hero (About, Services, Packages) */
 .page-hero {
-  background: url('../../images/artwork/BG.png') center center / cover no-repeat;
+  background: url('/images/artwork/BG.png') center center / cover no-repeat;
   padding: 80px 80px 72px; color: #fff; position: relative; overflow: hidden;
 }
 .page-hero::before { content:''; position: absolute; inset: 0; background: rgba(8, 16, 64, 0.6); z-index: 0; }
@@ -20,7 +20,7 @@
 /* Index / Home Hero */
 .index-hero {
   display: flex; align-items: center; justify-content: space-between; padding: 64px 80px;
-  background: url('../../images/artwork/BG.png') center center / cover no-repeat; gap: 60px; min-height: 520px; position: relative;
+  background: url('/images/artwork/BG.png') center center / cover no-repeat; gap: 60px; min-height: 520px; position: relative;
 }
 .index-hero::before { content: ''; position: absolute; inset: 0; background: rgba(8, 16, 64, 0.54); }
 .index-hero-left { flex: 1; max-width: 560px; position: relative; z-index: 1; }
