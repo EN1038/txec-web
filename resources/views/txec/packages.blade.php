@@ -2,6 +2,34 @@
 
 @section('title', 'แพ็คเกจสมาชิก — TXEC')
 
+@section('styles')
+  <style>
+    .service-library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 991px) {
+      .service-library-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 768px) {
+      .service-library-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lib-column:hover {
+      border-color: var(--navy) !important;
+      box-shadow: 0 10px 30px rgba(25, 44, 132, 0.1);
+      transform: translateY(-5px);
+    }
+    .lib-item:hover {
+      background: #F9FAFB;
+    }
+  </style>
+@endsection
+
 @section('content')
   <!-- ══ PAGE HERO ══ -->
   <section class="page-hero centered">
@@ -337,6 +365,157 @@
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ SERVICE LIBRARY ══ -->
+  <section class="service-library-section" style="padding-bottom: 80px;">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:20px;">บริการที่เลือกได้ในแต่ละ Step</h2>
+      <div class="service-library-grid">
+
+        <!-- Step 1 -->
+        <div class="lib-column" style="background:#fff;border-radius:14px;border:1px solid #E5E7EB;overflow:hidden;transition:all 0.3s ease;">
+          <div style="padding:18px 22px 14px;border-bottom:1px solid #F3F4F6;">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;color:#2563EB;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;">🔵 Step 1</span>
+            <div style="font-size:15px;font-weight:800;color:var(--navy);">Intelligence &amp; Protection</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">6 บริการให้เลือก</div>
+          </div>
+          <div style="padding:8px 12px;">
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">VA SCAN</div><div style="font-size:11.5px;color:var(--text-muted);">10 IP / Year</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Cybersecurity Awareness</div><div style="font-size:11.5px;color:var(--text-muted);">1 Online Session / Year</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">CIS Benchmark</div><div style="font-size:11.5px;color:var(--text-muted);">10 IP / Year</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><rect x="9" y="9" width="6" height="4" rx="1"></rect></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Credential Leak Monitoring</div><div style="font-size:11.5px;color:var(--text-muted);">1 Domain</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Cyberrange</div><div style="font-size:11.5px;color:var(--text-muted);">3 User</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#2563EB;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Threat Insights</div><div style="font-size:11.5px;color:var(--text-muted);">ระดับ S</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="lib-column" style="background:#fff;border-radius:14px;border:1px solid #E5E7EB;overflow:hidden;transition:all 0.3s ease;">
+          <div style="padding:18px 22px 14px;border-bottom:1px solid #F3F4F6;">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#EDE9FE;color:#7C3AED;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;">🟣 Step 2</span>
+            <div style="font-size:15px;font-weight:800;color:var(--navy);">Active Defense</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">5 บริการให้เลือก</div>
+          </div>
+          <div style="padding:8px 12px;">
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;color:#7C3AED;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Penetration Testing</div><div style="font-size:11.5px;color:var(--text-muted);">15 Mandays</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;color:#7C3AED;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">E-Mail Phishing Simulation</div><div style="font-size:11.5px;color:var(--text-muted);">100 Users</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;color:#7C3AED;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">SOC Monitoring</div><div style="font-size:11.5px;color:var(--text-muted);">10 GB Log / Month</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;color:#7C3AED;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Threat Hunting</div><div style="font-size:11.5px;color:var(--text-muted);">1 Time / Year</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;color:#7C3AED;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Threat Insights</div><div style="font-size:11.5px;color:var(--text-muted);">ระดับ M</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="lib-column" style="background:#fff;border-radius:14px;border:1px solid #E5E7EB;overflow:hidden;transition:all 0.3s ease;">
+          <div style="padding:18px 22px 14px;border-bottom:1px solid #F3F4F6;">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#FEF3C7;color:#B45309;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px;">🟡 Step 3</span>
+            <div style="font-size:15px;font-weight:800;color:var(--navy);">Full Response</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">7 บริการให้เลือก</div>
+          </div>
+          <div style="padding:8px 12px;">
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Cyber Drill — Table Top</div><div style="font-size:11.5px;color:var(--text-muted);">1 Scenario</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">iPentest</div><div style="font-size:11.5px;color:var(--text-muted);">1 Scenario</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">SOC + Incident Response</div><div style="font-size:11.5px;color:var(--text-muted);">25 GB Log / Month</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">ASV SCAN</div><div style="font-size:11.5px;color:var(--text-muted);">30 IP</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Threat Insights</div><div style="font-size:11.5px;color:var(--text-muted);">ระดับ L</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Penetration Testing</div><div style="font-size:11.5px;color:var(--text-muted);">60 Mandays</div></div>
+            </div>
+            <div class="lib-item" style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:8px;border-top:1px solid #F3F4F6;">
+              <span style="width:34px;height:34px;border-radius:9px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;color:#B45309;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </span>
+              <div><div style="font-size:13px;font-weight:700;color:var(--navy);">Table Top + Attack Simulation</div><div style="font-size:11.5px;color:var(--text-muted);">1 Scenario</div></div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
