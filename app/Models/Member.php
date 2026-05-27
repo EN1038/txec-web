@@ -6,13 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
-use Spatie\Permission\Traits\HasRoles;
 
-class Member extends Authenticatable implements FilamentUser
+class Member extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes, HasRoles;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $table = 'users';
     
@@ -57,10 +54,4 @@ class Member extends Authenticatable implements FilamentUser
         'pdpa_consented_at' => 'datetime',
         'last_login_at' => 'datetime',
     ];
-
-    public function canAccessPanel(Panel $panel): bool
-    {
-        // For now, only superadmin and admin can access the filament panel
-        return in_array($this->role, ['superadmin', 'admin']);
-    }
 }

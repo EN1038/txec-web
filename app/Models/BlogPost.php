@@ -16,22 +16,47 @@ class BlogPost extends Model
         'excerpt',
         'content',
         'featured_image',
-        'category',
-        'tags',
-        'access_level',
-        'status',
-        'author_id',
+        'title_en',
+        'slug_en',
+        'excerpt_en',
+        'content_en',
+        'category_id',
+        'meta_title',
+        'meta_title_en',
+        'meta_description',
+        'meta_description_en',
+        'focus_keyword',
+        'canonical_url',
+        'no_index',
+        'use_og_image',
+        'is_featured',
+        'allow_comments',
+        'content_type',
+        'reading_time',
         'published_at',
         'view_count',
     ];
 
     protected $casts = [
-        'tags' => 'array',
         'published_at' => 'datetime',
+        'is_featured' => 'boolean',
+        'allow_comments' => 'boolean',
+        'no_index' => 'boolean',
+        'use_og_image' => 'boolean',
     ];
 
     public function author()
     {
-        return $this->belongsTo(Member::class, 'author_id');
+        return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function tags()
+    {
+        return $this->morphToMany(Tag::class, 'taggable');
     }
 }

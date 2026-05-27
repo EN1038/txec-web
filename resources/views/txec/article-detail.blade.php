@@ -1,6 +1,33 @@
 @extends('layouts.txec')
 
-@section('title', $article->title . ' — TXEC Articles')
+@section('title', $article->meta_title ?: $article->title . ' — TXEC Articles')
+
+@section('seo')
+    @if($article->meta_description)
+    <meta name="description" content="{{ $article->meta_description }}">
+    @endif
+    @if($article->focus_keyword)
+    <meta name="keywords" content="{{ $article->focus_keyword }}">
+    @endif
+    @if($article->canonical_url)
+    <link rel="canonical" href="{{ $article->canonical_url }}">
+    @endif
+    @if($article->no_index)
+    <meta name="robots" content="noindex, nofollow">
+    @else
+    <meta name="robots" content="index, follow">
+    @endif
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ $article->meta_title ?: $article->title }}">
+    @if($article->meta_description)
+    <meta property="og:description" content="{{ $article->meta_description }}">
+    @endif
+    @if($article->use_og_image && $article->featured_image)
+    <meta property="og:image" content="{{ asset('storage/'.$article->featured_image) }}">
+    @endif
+    <meta property="og:type" content="article">
+@endsection
 
 @section('styles')
 <style>
@@ -258,7 +285,7 @@
       </a>
       
       <div class="article-meta">
-        <span class="article-cat" style="color: var(--blue);">{{ $article->category }}</span>
+        <span class="article-cat" style="color: var(--blue);">{{ $article->category ? $article->category->name_th : '-' }}</span>
         <span class="article-date">{{ $article->published_at ? $article->published_at->translatedFormat('d F Y') : 'N/A' }}</span>
       </div>
 
@@ -304,7 +331,7 @@
             @endif
           </div>
           <div class="blog-card-body">
-            <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category }}</div>
+            <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category ? $related->category->name_th : '-' }}</div>
             <a href="{{ route('txec.article.detail', $related->id) }}" class="blog-card-title" style="text-decoration:none;">{{ $related->title }}</a>
           </div>
           <div class="blog-card-footer">

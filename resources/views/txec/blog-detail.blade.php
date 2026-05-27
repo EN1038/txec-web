@@ -1,6 +1,33 @@
 @extends('layouts.txec')
 
-@section('title', $post->title . ' — TXEC Blog')
+@section('title', $blog->meta_title ?: $blog->title . ' — TXEC Blog')
+
+@section('seo')
+    @if($blog->meta_description)
+    <meta name="description" content="{{ $blog->meta_description }}">
+    @endif
+    @if($blog->focus_keyword)
+    <meta name="keywords" content="{{ $blog->focus_keyword }}">
+    @endif
+    @if($blog->canonical_url)
+    <link rel="canonical" href="{{ $blog->canonical_url }}">
+    @endif
+    @if($blog->no_index)
+    <meta name="robots" content="noindex, nofollow">
+    @else
+    <meta name="robots" content="index, follow">
+    @endif
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ $blog->meta_title ?: $blog->title }}">
+    @if($blog->meta_description)
+    <meta property="og:description" content="{{ $blog->meta_description }}">
+    @endif
+    @if($blog->use_og_image && $blog->featured_image)
+    <meta property="og:image" content="{{ asset('storage/'.$blog->featured_image) }}">
+    @endif
+    <meta property="og:type" content="article">
+@endsection
 
 @section('styles')
 <style>
@@ -304,7 +331,7 @@
             @endif
           </div>
           <div class="blog-card-body">
-            <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category }}</div>
+            <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category ? $related->category->name_th : '-' }}</div>
             <a href="{{ route('txec.blog.detail', $related->id) }}" class="blog-card-title" style="text-decoration:none;">{{ $related->title }}</a>
           </div>
           <div class="blog-card-footer">
