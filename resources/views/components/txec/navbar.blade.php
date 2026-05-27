@@ -40,11 +40,22 @@
             </div>
         </li>
 
+        <li class="{{ Request::routeIs('txec.articles', 'txec.article.detail') ? 'active' : '' }}"><a href="{{ route('txec.articles') }}">บทความ</a></li>
+        <li class="{{ Request::routeIs('txec.blog', 'txec.blog.detail') ? 'active' : '' }}"><a href="{{ route('txec.blog') }}">กิจกรรม</a></li>
+
         <li><a href="{{ url('/about#contact') }}">ติดต่อเรา</a></li>
     </ul>
 
     <div class="nav-actions">
-        <a href="{{ route('txec.register') }}" class="btn-register">สมัครสมาชิก</a>
+        @auth
+            <a href="{{ route('profile.show') }}" class="btn-profile" style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;color:#fff;font-size:13px;font-weight:700;text-decoration:none;transition:all 0.15s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                {{ auth()->user()->firstname ?? auth()->user()->name }}
+            </a>
+        @else
+            <a href="{{ route('login') }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;color:rgba(255,255,255,0.8);font-size:13px;font-weight:600;text-decoration:none;transition:color 0.15s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,0.8)'">เข้าสู่ระบบ</a>
+            <a href="{{ route('txec.register') }}" class="btn-register">สมัครสมาชิก</a>
+        @endauth
     </div>
 
     <!-- Hamburger -->

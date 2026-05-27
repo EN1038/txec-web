@@ -17,8 +17,37 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            
+            $table->string('firstname')->nullable();
+            $table->string('lastname')->nullable();
+            $table->date('birthdate')->nullable();
+            $table->string('gender')->nullable();
+            $table->string('phone')->nullable();
+            
+            $table->string('org_name')->nullable();
+            $table->string('position')->nullable();
+            $table->string('industry')->nullable();
+            $table->string('org_size')->nullable();
+            
+            $table->enum('package', ['Free', 'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4', 'Enterprise'])->default('Free');
+            $table->json('selected_interests')->nullable();
+            
+            $table->string('timeline')->nullable();
+            $table->string('heard_from')->nullable();
+            $table->text('notes')->nullable();
+            
+            $table->boolean('pdpa_consent')->default(false);
+            $table->timestamp('pdpa_consented_at')->nullable();
+            
+            $table->enum('status', ['pending', 'active', 'suspended', 'cancelled'])->default('active');
+            $table->enum('role', ['member', 'admin', 'superadmin'])->default('member');
+            
+            $table->timestamp('last_login_at')->nullable();
+            $table->string('last_login_ip')->nullable();
+
             $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
