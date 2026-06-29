@@ -4,10 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class Tag extends Model
 {
-    use HasFactory;
+    use HasFactory, LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name_th', 'name_en', 'status'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     protected $fillable = [
         'name_th', 'name_en', 'slug', 'color', 'type', 'status',
@@ -29,8 +39,5 @@ class Tag extends Model
         return $this->morphedByMany(Article::class, 'taggable');
     }
 
-    public function blogPosts()
-    {
-        return $this->morphedByMany(BlogPost::class, 'taggable');
-    }
+
 }

@@ -60,8 +60,10 @@
             <div style="width:20px; height:20px; border-radius:50%; background:{{ $tag->color ?: 'var(--blue-500)' }}; margin: 0 auto; opacity: 0.8;"></div>
           </td>
           <td>
-            <div class="td-title">{{ $tag->name_th }}</div>
-            <div class="td-sub">/{{ $tag->slug }}</div>
+            <div class="td-title">{{ $tag->name_th }} <span style="color:var(--text-sub); font-weight:400;">({{ $tag->name_en }})</span></div>
+            <div style="font-size:11px; margin-top:4px; padding:2px 6px; background:var(--g100); border-radius:4px; display:inline-block; color:var(--text-muted);">
+              Type: {{ $tag->type }}
+            </div>
           </td>
           <td>
             <span class="badge" style="background:var(--blue-100); color:var(--blue-700)">{{ ucfirst($tag->type) }}</span>
@@ -136,21 +138,22 @@
           <input type="text" name="name_en" id="name_en" class="form-control" onkeyup="generateSlug()">
         </div>
         <div class="form-group full">
-          <label>Slug</label>
-          <input type="text" name="slug" id="slug" class="form-control" placeholder="auto-generated-slug">
+          <label>Slug *</label>
+          <input type="text" name="slug" id="slug" class="form-control" placeholder="auto-generated-slug" required>
+        </div>
+        <div class="form-group full">
+          <label>ประเภท (Type) *</label>
+          <select name="type" id="type" class="form-control" required>
+            <option value="article">บทความ (Article)</option>
+            <option value="activity">กิจกรรม</option>
+            <option value="news">ข่าวสาร (News)</option>
+            <option value="content">เนื้อหาทั่วไป (Content)</option>
+          </select>
           <div class="form-hint">ระบบจะสร้าง Slug อัตโนมัติหากปล่อยว่าง</div>
         </div>
         <div class="form-group full">
           <label>สี (รูปแบบการแสดงผล)</label>
           <input type="color" name="color" id="color" class="form-control" style="height:40px; padding:2px;">
-        </div>
-        <div class="form-group">
-          <label>ประเภท</label>
-          <select name="type" id="type" class="form-control">
-            <option value="content">Content</option>
-            <option value="blog">Blog</option>
-            <option value="article">Article</option>
-          </select>
         </div>
         <div class="form-group">
           <label>สถานะ</label>

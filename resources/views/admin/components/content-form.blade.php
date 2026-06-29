@@ -1,3 +1,28 @@
+@php
+  if (!isset($article) && isset($blog)) {
+      $article = $blog;
+  }
+  if (!isset($article) && isset($news)) {
+      $article = $news;
+  }
+  
+  $isActivity = (isset($article) && in_array($article->content_type, ['activity', 'blog'])) || request()->routeIs('custom.admin.blog.*');
+  $isNews = (isset($article) && $article->content_type === 'news') || request()->routeIs('custom.admin.news.*');
+  
+  if ($isNews) {
+      $storeRoute = route('custom.admin.news.store');
+      $updateRoute = isset($article->id) ? route('custom.admin.news.update', $article->id) : null;
+      $indexRoute = route('custom.admin.news.index');
+  } elseif ($isActivity) {
+      $storeRoute = route('custom.admin.blog.store');
+      $updateRoute = isset($article->id) ? route('custom.admin.blog.update', $article->id) : null;
+      $indexRoute = route('custom.admin.blog.index');
+  } else {
+      $storeRoute = route('custom.admin.articles.store');
+      $updateRoute = isset($article->id) ? route('custom.admin.articles.update', $article->id) : null;
+      $indexRoute = route('custom.admin.articles.index');
+  }
+@endphp
 @extends('layouts.admin')
 @section('title', isset($article) ? 'แก้ไขบทความ' : 'สร้างบทความ')
 @section('page-title')
@@ -6,25 +31,36 @@
 
 @section('topbar-actions')
   <div style="display:flex;gap:10px;align-items:center;">
+    <a href="{{ $indexRoute }}" class="btn btn-secondary btn-sm" style="background:#f1f5f9; border:none; color:#64748b; margin-right: 8px;">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+      กลับ
+    </a>
     <span class="badge" style="background:#f1f5f9;color:#64748b">Draft</span>
-    <button type="button" class="btn btn-secondary btn-sm" onclick="alert('แสดงพรีวิว')">
-      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-      ดูตัวอย่าง
-    </button>
     <button type="submit" form="articleForm" name="status" value="draft" class="btn btn-secondary btn-sm">
-      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
-      บันทึกฉบับร่าง
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg>
+      บันทึกเป็นฉบับร่าง
     </button>
     <button type="submit" form="articleForm" name="status" value="published" class="btn btn-primary btn-sm" style="background:#a855f7;border:none;box-shadow:none;">
-      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-      เผยแพร่
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+      เผยแพร่ขึ้นหน้าเว็บ
     </button>
   </div>
 @endsection
 
 @section('content')
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.css" rel="stylesheet">
 <style>
+  /* Custom styles for Tom Select */
+  .ts-control { border-radius: 8px; border: 1px solid var(--border); font-size: 14px; background: var(--bg-main); min-height: 40px; }
+  .ts-control.focus { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2); }
+  [data-theme="dark"] .ts-control { background: var(--bg-main); color: var(--text-main); }
+  [data-theme="dark"] .ts-dropdown { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
+  [data-theme="dark"] .ts-dropdown .option { color: var(--text-main); }
+  [data-theme="dark"] .ts-dropdown .option.active { background: rgba(255,255,255,0.1); color: #f0abfc; }
+  .ts-control > input { color: var(--text-main); }
+  [data-theme="dark"] .ts-control .item { background: #4a044e; color: #f0abfc; border-color: #86198f; }
+
   .editor-title-input {
     border: none; background: transparent; outline: none;
     font-size: 20px; font-weight: 700; color: var(--text-main);
@@ -103,15 +139,29 @@
     cursor: pointer;
   }
   .sidebar-body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .sidebar-chevron { width: 14px; flex-shrink: 0; transition: transform 0.2s; }
+  .sidebar-section.collapsed .sidebar-chevron { transform: rotate(-90deg); }
   
   .checklist-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-main); }
   .check-icon { color: var(--red-500); width: 16px; height: 16px; }
   .check-icon.passed { color: #10b981; }
 </style>
 
-<form id="articleForm" method="POST" action="{{ isset($article) ? route('custom.admin.articles.update', $article->id) : route('custom.admin.articles.store') }}" enctype="multipart/form-data">
+@php
+@endphp
+<form id="articleForm" method="POST" action="{{ isset($article->id) ? $updateRoute : $storeRoute }}" enctype="multipart/form-data">
+  @if ($errors->any())
+    <div style="background: #fef2f2; border: 1px solid #f87171; color: #b91c1c; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+      <h4 style="margin-top: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600;">พบข้อผิดพลาด:</h4>
+      <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+        @foreach ($errors->all() as $error)
+          <li>{{ $error }}</li>
+        @endforeach
+      </ul>
+    </div>
+  @endif
   @csrf
-  @if(isset($article)) @method('PUT') @endif
+  @if(isset($article->id)) @method('PUT') @endif
   <input type="hidden" name="content" id="hiddenContent">
   <input type="hidden" name="content_en" id="hiddenContentEn">
 
@@ -127,7 +177,7 @@
           <div class="mock-tab" onclick="setLangMode('parallel', this)" style="display:flex;align-items:center;gap:4px;"><svg style="width:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg> Parallel</div>
           <div class="mock-tab" onclick="setLangMode('split', this)" style="display:flex;align-items:center;gap:4px;"><svg style="width:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg> Split View</div>
         </div>
-        <div style="display:flex;gap:8px">
+        <div style="display:none;gap:8px">
           <button type="button" class="btn-ai"><svg style="width:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> AI ช่วยเขียน</button>
           <button type="button" class="btn-ai" style="background:#fefce8;color:#ca8a04;border-color:#fde047;"><svg style="width:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg> ร่างโครงร่างด้วย AI</button>
         </div>
@@ -135,8 +185,8 @@
 
       {{-- Cover Image --}}
       <div class="cover-upload-box" id="coverBox">
-        <img id="coverPreview" class="cover-preview" src="{{ isset($article) && $article->featured_image ? asset('storage/'.$article->featured_image) : '' }}" style="{{ isset($article) && $article->featured_image ? 'display:block' : '' }}">
-        <div style="z-index:2" id="coverPlaceholder">
+        <img id="coverPreview" class="cover-preview" src="{{ isset($article) && $article->featured_image ? asset('storage/'.$article->featured_image) : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' }}" style="{{ isset($article) && $article->featured_image ? 'display:block' : '' }}" onerror="this.style.display='none'; document.getElementById('coverPlaceholder').style.display='block';">
+        <div style="z-index:2; {{ isset($article) && $article->featured_image ? 'display:none;' : '' }}" id="coverPlaceholder">
           <svg style="width:40px;height:40px;margin:0 auto 10px;opacity:0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <div style="font-weight:600">คลิกเพื่อเพิ่มรูปภาพปก</div>
           <div style="font-size:12px;opacity:0.7;margin-top:4px">รูปจะถูกครอบเป็นอัตราส่วน 16:9 อัตโนมัติ</div>
@@ -188,24 +238,47 @@
             <svg style="width:16px;color:var(--text-sub)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             รายละเอียดบทความ
           </div>
-          <svg style="width:14px;transition:transform 0.2s" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="sidebar-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
         </div>
         <div class="sidebar-body">
           <div class="form-group">
-            <label>ผู้เขียน</label>
-            <select name="author_id" class="form-control">
-              <option value="{{ auth()->id() }}">{{ auth()->user()->name ?? 'Admin' }}</option>
+            <label>ผู้เขียน (แสดงผลหน้าเว็บ)</label>
+            <select name="cms_author_id" class="form-control">
+              <option value="">-- ไม่ระบุ --</option>
+              @php
+                $currentCmsAuthorId = $article->cms_author_id ?? null;
+              @endphp
+              @if(isset($authors))
+                @foreach($authors as $author)
+                  <option value="{{ $author->id }}" {{ $currentCmsAuthorId == $author->id ? 'selected' : '' }}>
+                    {{ $author->name }}
+                  </option>
+                @endforeach
+              @endif
             </select>
           </div>
           <div class="form-group">
             <label class="form-label" for="categorySelect">หมวดหมู่ <span class="text-danger">*</span></label>
-            <select name="category_id" id="categorySelect" class="form-control">
+            <select name="category_id" id="categorySelect" class="form-control" required onchange="checkPublishList()">
                 <option value="">เลือกหมวดหมู่...</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat->id }}" {{ (isset($article) && $article->category_id == $cat->id) ? 'selected' : '' }}>
                         {{ $cat->name_th }}
                     </option>
                 @endforeach
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tagsSelect">แท็ก (Tags)</label>
+            <select name="tags[]" id="tagsSelect" multiple placeholder="พิมพ์หรือเลือกแท็ก...">
+                @if(isset($tags))
+                    @php $articleTags = isset($article) ? $article->tags->pluck('id')->toArray() : []; @endphp
+                    @foreach($tags as $tag)
+                        <option value="{{ $tag->id }}" {{ in_array($tag->id, $articleTags) ? 'selected' : '' }}>
+                            {{ $tag->name_th }}
+                        </option>
+                    @endforeach
+                @endif
             </select>
           </div>
           <div class="form-group">
@@ -218,44 +291,84 @@
               <label class="content-type-label {{ (!isset($article) || $article->content_type == 'article') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
                 <input type="radio" name="content_type" value="article" {{ (!isset($article) || $article->content_type == 'article') ? 'checked' : '' }} style="display:none"> บทความ (Article)
               </label>
+              <label class="content-type-label {{ (isset($article) && $article->content_type == 'activity') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
+                <input type="radio" name="content_type" value="activity" {{ (isset($article) && $article->content_type == 'activity') ? 'checked' : '' }} style="display:none"> กิจกรรม
+              </label>
               <label class="content-type-label {{ (isset($article) && $article->content_type == 'news') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
                 <input type="radio" name="content_type" value="news" {{ (isset($article) && $article->content_type == 'news') ? 'checked' : '' }} style="display:none"> ข่าวสาร (News)
               </label>
             </div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+          <div style="display:none;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
             <div>
               <div style="font-size:13px;font-weight:600;color:var(--text-main)">บทความแนะนำ (Featured)</div>
               <div style="font-size:11px;color:var(--text-sub)">แสดงเป็น Hero บนหน้าเว็บ</div>
             </div>
             <label style="position:relative;display:inline-block;width:36px;height:20px;">
               <input type="checkbox" name="is_featured" value="1" {{ (isset($article) && $article->is_featured) ? 'checked' : '' }} style="opacity:0;width:0;height:0;" id="featuredToggle">
-              <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:0.4s;" class="slider"></span>
+              <span style="position:absolute;cursor:pointer;inset:0;border-radius:20px;transition:0.4s;" class="slider"></span>
             </label>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)">
             <div>
-              <div style="font-size:13px;font-weight:600;color:var(--text-main)">เปิดคอมเมนต์</div>
+              <div style="font-size:13px;font-weight:600;color:var(--text-main)">ฟอร์มข้อมูล</div>
             </div>
             <label style="position:relative;display:inline-block;width:36px;height:20px;">
-              <input type="checkbox" name="allow_comments" value="1" {{ (!isset($article) || $article->allow_comments) ? 'checked' : '' }} style="opacity:0;width:0;height:0;">
-              <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:0.4s;" class="slider"></span>
+              <input type="checkbox" name="allow_comments" value="1" {{ (!isset($article) || $article->allow_comments) ? 'checked' : '' }} style="opacity:0;width:0;height:0;" onchange="document.getElementById('commentFormGroup').style.display = this.checked ? 'block' : 'none'">
+              <span style="position:absolute;cursor:pointer;inset:0;border-radius:20px;transition:0.4s;" class="slider"></span>
             </label>
+          </div>
+          <div class="form-group" id="commentFormGroup" style="margin-top:12px; display: {{ (!isset($article) || $article->allow_comments) ? 'block' : 'none' }};">
+            <label>แบบฟอร์มคอมเมนต์ (Comment Form)</label>
+            <select name="comment_form_id" class="form-control" style="margin-bottom: 12px;">
+              <option value="">ฟอร์มเริ่มต้น (Default)</option>
+              @foreach(\App\Models\Form::all() as $formOpt)
+                <option value="{{ $formOpt->id }}" {{ (isset($article) && $article->comment_form_id == $formOpt->id) ? 'selected' : '' }}>
+                  {{ $formOpt->name }}
+                </option>
+              @endforeach
+            </select>
+            
+            <label>ตำแหน่งการแสดงผล (Placement)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px; margin-bottom: 12px;">
+              <label class="placement-label {{ (!isset($article) || $article->comment_placement == 'footer') ? 'active' : '' }}" onclick="updatePlacementUI(this, 'footer')" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid {{ (!isset($article) || $article->comment_placement == 'footer') ? '#a855f7' : 'var(--border)' }};background:{{ (!isset($article) || $article->comment_placement == 'footer') ? '#faf5ff' : 'var(--bg-main)' }};color:{{ (!isset($article) || $article->comment_placement == 'footer') ? '#a855f7' : 'var(--text-sub)' }};">
+                <input type="radio" name="comment_placement" value="footer" {{ (!isset($article) || $article->comment_placement == 'footer') ? 'checked' : '' }} style="display:none"> Footer
+              </label>
+              <label class="placement-label {{ (isset($article) && $article->comment_placement == 'popup') ? 'active' : '' }}" onclick="updatePlacementUI(this, 'popup')" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid {{ (isset($article) && $article->comment_placement == 'popup') ? '#a855f7' : 'var(--border)' }};background:{{ (isset($article) && $article->comment_placement == 'popup') ? '#faf5ff' : 'var(--bg-main)' }};color:{{ (isset($article) && $article->comment_placement == 'popup') ? '#a855f7' : 'var(--text-sub)' }};">
+                <input type="radio" name="comment_placement" value="popup" {{ (isset($article) && $article->comment_placement == 'popup') ? 'checked' : '' }} style="display:none"> Popup
+              </label>
+            </div>
+
+            <div id="popupScrollGroup" style="display: {{ (isset($article) && $article->comment_placement == 'popup') ? 'block' : 'none' }};">
+              <label>แสดงเมื่อเลื่อนเนื้อหาลงมากี่เปอร์เซ็นต์ (%)</label>
+              <input type="number" name="comment_popup_scroll" class="form-control" value="{{ old('comment_popup_scroll', $article->comment_popup_scroll ?? 50) }}" min="0" max="100">
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>ระดับการเข้าถึง (Access Level)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <label class="access-level-label {{ (!isset($article) || $article->access_level == 'public') ? 'active' : '' }}" onclick="updateAccessLevelUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid {{ (!isset($article) || $article->access_level == 'public') ? '#a855f7' : 'var(--border)' }};background:{{ (!isset($article) || $article->access_level == 'public') ? '#faf5ff' : 'var(--bg-main)' }};color:{{ (!isset($article) || $article->access_level == 'public') ? '#a855f7' : 'var(--text-sub)' }};">
+                <input type="radio" name="access_level" value="public" {{ (!isset($article) || $article->access_level == 'public') ? 'checked' : '' }} style="display:none"> สาธารณะ
+              </label>
+              <label class="access-level-label {{ (isset($article) && $article->access_level == 'exclusive') ? 'active' : '' }}" onclick="updateAccessLevelUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid {{ (isset($article) && $article->access_level == 'exclusive') ? '#a855f7' : 'var(--border)' }};background:{{ (isset($article) && $article->access_level == 'exclusive') ? '#faf5ff' : 'var(--bg-main)' }};color:{{ (isset($article) && $article->access_level == 'exclusive') ? '#a855f7' : 'var(--text-sub)' }};">
+                <input type="radio" name="access_level" value="exclusive" {{ (isset($article) && $article->access_level == 'exclusive') ? 'checked' : '' }} style="display:none"> สมาชิกเท่านั้น
+              </label>
+            </div>
           </div>
           <div class="form-group" style="margin-top:12px;">
             <label>เวลาอ่าน (นาที)</label>
             <div style="display:flex;gap:8px">
-              <input type="number" id="readingTimeInput" name="reading_time" class="form-control" value="{{ old('reading_time', $article->reading_time ?? '') }}" placeholder="อัตโนมัติ" readonly style="flex:1;background:var(--bg-main)">
+              <input type="number" id="readingTimeInput" name="reading_time" class="form-control" value="{{ old('reading_time', $article->reading_time ?? '') }}" placeholder="อัตโนมัติ" style="flex:1;">
               <button type="button" class="btn btn-secondary btn-sm" style="flex:1" onclick="calculateReadingTime()">คำนวณอัตโนมัติ</button>
             </div>
           </div>
           <div class="form-group">
             <label>Slug (URL) - Thai</label>
-            <input type="text" name="slug" id="slugInput" class="form-control" value="{{ old('slug', $article->slug ?? '') }}" placeholder="auto-generated-slug">
+            <input type="text" name="slug" id="slugInput" class="form-control" value="{{ old('slug', $article->slug ?? '') }}" placeholder="auto-generated-slug" style="background: var(--bg-card); cursor: text;">
           </div>
           <div class="form-group">
             <label>Slug (URL) - English</label>
-            <input type="text" name="slug_en" id="slugInputEn" class="form-control" value="{{ old('slug_en', $article->slug_en ?? '') }}" placeholder="auto-generated-slug-en">
+            <input type="text" name="slug_en" id="slugInputEn" class="form-control" value="{{ old('slug_en', $article->slug_en ?? '') }}" placeholder="auto-generated-slug-en" style="background: var(--bg-card); cursor: text;">
           </div>
         </div>
       </div>
@@ -267,7 +380,7 @@
             <svg style="width:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             SEO & พรีวิว <span style="font-size:11px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:4px;margin-left:6px" id="seoScoreBad">ต้องปรับปรุง</span>
           </div>
-          <svg style="width:14px;transition:transform 0.2s" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="sidebar-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
         </div>
         <div class="sidebar-body">
           <div class="form-group">
@@ -275,37 +388,24 @@
             <input type="text" name="focus_keyword" id="focusKeyword" class="form-control" placeholder="เช่น สุขภาพ, การลงทุน..." value="{{ old('focus_keyword', $article->focus_keyword ?? '') }}">
           </div>
           
-          <div style="background:#f3e8ff;border:1px solid #d8b4fe;padding:12px;border-radius:8px">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-              <div style="font-size:12px;font-weight:700;color:#7e22ce;display:flex;align-items:center;gap:4px">
-                <svg style="width:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                Featured Snippet (AI)
-              </div>
-              <button type="button" class="btn-ai" style="padding:2px 8px;font-size:10px">AI สร้างให้</button>
-            </div>
-            <div style="font-size:12px;color:#6b21a8;line-height:1.5">
-              ระบบจะแนะนำข้อความสั้นๆ ที่ตอบคำถามผู้ใช้โดยตรง เพื่อเพิ่มโอกาสติดอันดับ 0 บน Google...
-            </div>
-          </div>
-
           <div class="form-group">
             <label>หัวข้อ SEO (Meta Title)</label>
-            <input type="text" name="meta_title" id="metaTitle" class="form-control" placeholder="หัวข้อที่จะแสดงใน Google" value="{{ old('meta_title', $article->meta_title ?? '') }}" oninput="updateGooglePreview()">
+            <input type="text" name="meta_title" id="metaTitle" class="form-control" placeholder="หัวข้อที่จะแสดงใน Google" value="{{ old('meta_title', $article->meta_title ?? '') }}" oninput="updateGooglePreview()" maxlength="60">
             <div style="font-size:11px;color:var(--text-sub);text-align:right;margin-top:2px" id="metaTitleCount">0/60</div>
           </div>
           <div class="form-group">
             <label>คำอธิบาย SEO (Meta Description)</label>
-            <textarea name="meta_description" id="metaDesc" class="form-control" rows="3" placeholder="คำอธิบายที่จะแสดงในผลการค้นหา..." oninput="updateGooglePreview()">{{ old('meta_description', $article->meta_description ?? '') }}</textarea>
+            <textarea name="meta_description" id="metaDesc" class="form-control" rows="3" placeholder="คำอธิบายที่จะแสดงในผลการค้นหา..." oninput="updateGooglePreview()" maxlength="160">{{ old('meta_description', $article->meta_description ?? '') }}</textarea>
             <div style="font-size:11px;color:var(--text-sub);text-align:right;margin-top:2px" id="metaDescCount">0/160</div>
           </div>
           <div class="form-group" style="margin-top:12px;">
             <label>หัวข้อ SEO (Meta Title) - English</label>
-            <input type="text" name="meta_title_en" id="metaTitleEn" class="form-control" placeholder="English Title for Google" value="{{ old('meta_title_en', $article->meta_title_en ?? '') }}" oninput="updateGooglePreviewEn()">
+            <input type="text" name="meta_title_en" id="metaTitleEn" class="form-control" placeholder="English Title for Google" value="{{ old('meta_title_en', $article->meta_title_en ?? '') }}" oninput="updateGooglePreviewEn()" maxlength="60">
             <div style="font-size:11px;color:var(--text-sub);text-align:right;margin-top:2px" id="metaTitleCountEn">0/60</div>
           </div>
           <div class="form-group">
             <label>คำอธิบาย SEO (Meta Description) - English</label>
-            <textarea name="meta_description_en" id="metaDescEn" class="form-control" rows="3" placeholder="English Description..." oninput="updateGooglePreviewEn()">{{ old('meta_description_en', $article->meta_description_en ?? '') }}</textarea>
+            <textarea name="meta_description_en" id="metaDescEn" class="form-control" rows="3" placeholder="English Description..." oninput="updateGooglePreviewEn()" maxlength="160">{{ old('meta_description_en', $article->meta_description_en ?? '') }}</textarea>
             <div style="font-size:11px;color:var(--text-sub);text-align:right;margin-top:2px" id="metaDescCountEn">0/160</div>
           </div>
 
@@ -353,7 +453,7 @@
             <svg style="width:16px;color:var(--text-sub)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             เผยแพร่ & การจัดกลุ่ม
           </div>
-          <svg style="width:14px;transition:transform 0.2s" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="sidebar-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
         </div>
         <div class="sidebar-body">
           <div style="font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px">
@@ -364,7 +464,7 @@
             <div style="font-size:12px;color:var(--text-main)">ใช้รูปปกเป็น OG Image</div>
             <label style="position:relative;display:inline-block;width:36px;height:20px;">
               <input type="checkbox" name="use_og_image" value="1" {{ (!isset($article) || $article->use_og_image) ? 'checked' : '' }} style="opacity:0;width:0;height:0;" id="ogImageToggle">
-              <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:0.4s;" class="slider"></span>
+              <span style="position:absolute;cursor:pointer;inset:0;border-radius:20px;transition:0.4s;" class="slider"></span>
             </label>
           </div>
           <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text-main);display:flex;align-items:center;gap:4px">
@@ -373,9 +473,11 @@
           </div>
           <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--bg-card)">
             <div id="fbPreviewImgContainer" style="width:100%;aspect-ratio:1.91/1;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-sub);position:relative">
-              <img id="fbPreviewImg" src="" style="width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0">
-              <svg style="width:32px;height:32px;opacity:0.5;margin-bottom:8px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span style="font-size:12px;position:relative;z-index:1">ไม่มีรูป OG Image</span>
+              <img id="fbPreviewImg" src="{{ isset($article) && $article->featured_image ? asset('storage/'.$article->featured_image) : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' }}" style="width:100%;height:100%;object-fit:cover;{{ isset($article) && $article->featured_image ? 'display:block;' : 'display:none;' }}position:absolute;inset:0;z-index:2" onerror="this.style.display='none'; document.getElementById('fbPreviewPlaceholder').style.display='flex';">
+              <div id="fbPreviewPlaceholder" style="flex-direction:column; align-items:center; position:relative; z-index:1; {{ isset($article) && $article->featured_image ? 'display:none;' : 'display:flex;' }}">
+                  <svg style="width:32px;height:32px;opacity:0.5;margin-bottom:8px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span style="font-size:12px;">ไม่มีรูป OG Image</span>
+              </div>
             </div>
             <div style="padding:10px;background:#f8fafc;border-top:1px solid var(--border)">
               <div style="font-size:10px;color:var(--text-sub);text-transform:uppercase;margin-bottom:2px">yoursite.com</div>
@@ -393,7 +495,7 @@
             <svg style="width:16px;color:var(--text-sub)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
             ตั้งค่าขั้นสูง
           </div>
-          <svg style="width:14px;transition:transform 0.2s" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          <svg class="sidebar-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
         </div>
         <div class="sidebar-body">
           <div class="form-group">
@@ -408,7 +510,7 @@
             </div>
             <label style="position:relative;display:inline-block;width:36px;height:20px;">
               <input type="checkbox" name="no_index" value="1" {{ (isset($article) && $article->no_index) ? 'checked' : '' }} style="opacity:0;width:0;height:0;">
-              <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:20px;transition:0.4s;" class="slider"></span>
+              <span style="position:absolute;cursor:pointer;inset:0;border-radius:20px;transition:0.4s;" class="slider"></span>
             </label>
           </div>
           
@@ -421,6 +523,7 @@
 
 <style>
   /* Slider Toggle */
+  .slider { background: var(--border); }
   .slider::before {
     position: absolute; content: ""; height: 16px; width: 16px;
     left: 2px; bottom: 2px; background: white; border-radius: 50%;
@@ -441,28 +544,75 @@
 
 @section('scripts')
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+  new TomSelect("#tagsSelect", {
+    plugins: ['remove_button'],
+    create: false,
+    sortField: { field: "text", direction: "asc" }
+  });
+</script>
 <script>
 // Toggle Sidebar Sections
 function updateContentTypeUI(el) {
-    document.querySelectorAll('.content-type-label').forEach(label => label.classList.remove('active'));
-    el.classList.add('active');
+  document.querySelectorAll('.content-type-label').forEach(lbl => {
+    lbl.classList.remove('active');
+    lbl.style.borderColor = 'var(--border)';
+    lbl.style.color = 'var(--text-sub)';
+    lbl.style.background = 'var(--bg-main)';
+  });
+  el.classList.add('active');
+  el.style.borderColor = '#a855f7';
+  el.style.color = '#a855f7';
+  el.style.background = '#faf5ff';
 }
-function toggleSection(el) {
-  const body = el.nextElementSibling;
-  const icon = el.querySelector('svg:last-child');
-  if(body.style.display === 'none') {
-    body.style.display = 'flex';
-    icon.style.transform = 'rotate(0deg)';
+
+function updatePlacementUI(el, mode) {
+  document.querySelectorAll('.placement-label').forEach(lbl => {
+    lbl.classList.remove('active');
+    lbl.style.borderColor = 'var(--border)';
+    lbl.style.color = 'var(--text-sub)';
+    lbl.style.background = 'var(--bg-main)';
+  });
+  el.classList.add('active');
+  el.style.borderColor = '#a855f7';
+  el.style.color = '#a855f7';
+  el.style.background = '#faf5ff';
+  
+  if (mode === 'popup') {
+    document.getElementById('popupScrollGroup').style.display = 'block';
   } else {
-    body.style.display = 'none';
-    icon.style.transform = 'rotate(-90deg)';
+    document.getElementById('popupScrollGroup').style.display = 'none';
   }
+}
+
+function updateAccessLevelUI(el) {
+  document.querySelectorAll('.access-level-label').forEach(lbl => {
+    lbl.classList.remove('active');
+    lbl.style.borderColor = 'var(--border)';
+    lbl.style.color = 'var(--text-sub)';
+    lbl.style.background = 'var(--bg-main)';
+  });
+  el.classList.add('active');
+  el.style.borderColor = '#a855f7';
+  el.style.color = '#a855f7';
+  el.style.background = '#faf5ff';
+}
+
+function toggleSection(el) {
+  const section = el.closest('.sidebar-section');
+  const body = el.nextElementSibling;
+  if (!section || !body) return;
+
+  section.classList.toggle('collapsed');
+  body.style.display = section.classList.contains('collapsed') ? 'none' : 'flex';
 }
 
 // Image Preview
 function previewImage(input) {
   const preview = document.getElementById('coverPreview');
   const placeholder = document.getElementById('coverPlaceholder');
+  const fbPlaceholder = document.getElementById('fbPreviewPlaceholder');
   if(input.files && input.files[0]) {
     const reader = new FileReader();
     reader.onload = function(e) {
@@ -471,6 +621,7 @@ function previewImage(input) {
       placeholder.style.display = 'none';
       document.getElementById('fbPreviewImg').src = e.target.result;
       document.getElementById('fbPreviewImg').style.display = 'block';
+      if(fbPlaceholder) fbPlaceholder.style.display = 'none';
       checkPublishList();
     }
     reader.readAsDataURL(input.files[0]);
@@ -539,6 +690,10 @@ function updateTitleEn(val) {
     slugInputEn.value = val.toLowerCase().replace(/[^\u0E00-\u0E7Fa-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
   }
 }
+
+document.getElementById('slugInput').addEventListener('input', function() {
+  this.dataset.manual = '1';
+});
 
 document.getElementById('slugInputEn').addEventListener('input', function() {
   this.dataset.manual = '1';
@@ -611,6 +766,16 @@ document.getElementById('slugInput').addEventListener('input', function() {
   document.getElementById('canonicalDefault').textContent = 'https://yoursite.com/article/' + this.value;
 });
 
+// If editing an existing article, mark slugs as manual so they don't get overwritten by title changes
+window.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('slugInput').value) {
+    document.getElementById('slugInput').dataset.manual = '1';
+  }
+  if (document.getElementById('slugInputEn').value) {
+    document.getElementById('slugInputEn').dataset.manual = '1';
+  }
+});
+
 // Checklist Logic
 function setCheck(id, pass) {
   const el = document.getElementById(id);
@@ -636,7 +801,8 @@ function checkPublishList() {
   
   const coverSrc = document.getElementById('coverPreview').src;
   const hasCoverFile = document.getElementById('featured_image').files.length > 0;
-  score += setCheck('chk-cover', coverSrc.length > 0 || hasCoverFile);
+  const hasValidCover = coverSrc.length > 0 && !coverSrc.includes('data:image/gif');
+  score += setCheck('chk-cover', hasValidCover || hasCoverFile);
   
   const cat = document.getElementById('categorySelect').value;
   score += setCheck('chk-cat', cat !== '');
@@ -668,7 +834,9 @@ function checkPublishList() {
 // Initial Call
 document.addEventListener('DOMContentLoaded', () => {
   updateTitle(document.getElementById('topTitle').value);
+  updateTitleEn(document.getElementById('mainTitleInputEn').value);
   updateGooglePreview();
+  updateGooglePreviewEn();
   if(document.getElementById('coverPreview').src) {
     document.getElementById('fbPreviewImg').src = document.getElementById('coverPreview').src;
     document.getElementById('fbPreviewImg').style.display = 'block';

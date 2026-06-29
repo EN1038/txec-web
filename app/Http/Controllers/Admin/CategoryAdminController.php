@@ -32,9 +32,12 @@ class CategoryAdminController extends Controller
         $validated = $request->validate([
             'name_th' => 'required|string|max:255',
             'name_en' => 'nullable|string|max:255',
-            'slug' => 'nullable|string|max:255|unique:categories,slug',
+            'slug'    => 'required|string|max:255|unique:categories,slug',
+            'type'    => 'required|in:article,activity,news,content',
             'description_th' => 'nullable|string',
             'description_en' => 'nullable|string',
+            'bg_color'       => 'nullable|string|max:7',
+            'text_color'     => 'nullable|string|max:7',
         ]);
 
         if (empty($validated['slug'])) {
@@ -60,9 +63,12 @@ class CategoryAdminController extends Controller
         $validated = $request->validate([
             'name_th' => 'required|string|max:255',
             'name_en' => 'nullable|string|max:255',
-            'slug' => 'required|string|max:255|unique:categories,slug,' . $category->id,
+            'slug'    => 'required|string|max:255|unique:categories,slug,' . $category->id,
+            'type'    => 'required|in:article,activity,news,content',
             'description_th' => 'nullable|string',
             'description_en' => 'nullable|string',
+            'bg_color'       => 'nullable|string|max:7',
+            'text_color'     => 'nullable|string|max:7',
         ]);
 
         $validated['slug'] = Str::slug($validated['slug']);

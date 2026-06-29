@@ -18,9 +18,11 @@ class Lead extends Model
         'interests',
         'message',
         'status',
+        'custom_fields',
     ];
 
     protected $casts = [
         'interests' => 'array',
+        'custom_fields' => 'array',
     ];
 }

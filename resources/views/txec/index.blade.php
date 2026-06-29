@@ -299,7 +299,7 @@
         return;
       }
 
-      var url = '{{ url('/register') }}';
+      var url = '{{ route("txec.register", ["locale" => app()->getLocale()]) }}';
       var params = [];
       params.push('region=' + encodeURIComponent(region));
       params.push('industry=' + encodeURIComponent(industry));

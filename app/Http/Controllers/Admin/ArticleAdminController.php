@@ -14,14 +14,19 @@ class ArticleAdminController extends Controller
 {
     public function index()
     {
-        $articles = Article::latest()->paginate(20);
+        $articles = Article::where(function ($query) {
+            $query->whereNotIn('content_type', ['news', 'activity', 'blog'])
+                  ->orWhereNull('content_type');
+        })->latest()->paginate(20);
         return view('admin.articles.index', compact('articles'));
     }
 
     public function create()
     {
         $categories = Category::where('type', 'article')->orWhere('type', 'content')->get();
-        return view('admin.articles.create', compact('categories'));
+        $tags = Tag::where('type', 'article')->orWhere('type', 'content')->get();
+        $authors = \App\Models\Author::where('is_active', true)->orderBy('name')->get();
+        return view('admin.articles.create', compact('categories', 'tags', 'authors'));
     }
 
     public function store(Request $request)
@@ -30,25 +35,29 @@ class ArticleAdminController extends Controller
             'title'        => 'required|string|max:255',
             'slug'         => 'nullable|string|max:255|unique:articles,slug',
             'excerpt'      => 'nullable|string',
-            'content'      => 'required|string',
+            'content'      => 'nullable|string',
             'category_id'  => 'nullable|exists:categories,id',
             'tags_input'   => 'nullable|string',
             'status'       => 'required|in:draft,published,archived',
-            'access_level' => 'required|in:public,exclusive',
+            'access_level' => 'nullable|in:public,exclusive',
             'published_at' => 'nullable|date',
-            'featured_image' => 'nullable|image|max:2048',
+            'featured_image' => 'nullable|image|max:51200',
             'title_en'     => 'nullable|string|max:255',
             'slug_en'      => 'nullable|string|max:255|unique:articles,slug_en',
             'excerpt_en'   => 'nullable|string',
             'content_en'   => 'nullable|string',
-            'meta_title'   => 'nullable|string|max:255',
-            'meta_title_en'=> 'nullable|string|max:255',
-            'meta_description'   => 'nullable|string',
-                        'meta_description_en'=> 'nullable|string',
+            'meta_title'   => 'nullable|string|max:60',
+            'meta_title_en'=> 'nullable|string|max:60',
+            'meta_description'   => 'nullable|string|max:160',
+                        'meta_description_en'=> 'nullable|string|max:160',
             'focus_keyword'=> 'nullable|string|max:255',
             'canonical_url'=> 'nullable|url|max:255',
             'content_type' => 'nullable|string|max:50',
             'reading_time' => 'nullable|integer',
+            'comment_form_id' => 'nullable|exists:forms,id',
+            'comment_placement' => 'nullable|string|in:footer,popup',
+            'comment_popup_scroll' => 'nullable|integer|min:0|max:100',
+            'cms_author_id' => 'nullable|exists:authors,id',
         ]);
 
         $slug = $validated['slug'] ?: Str::slug($request->title) ?: Str::random(8);
@@ -66,7 +75,7 @@ class ArticleAdminController extends Controller
             'content'        => $validated['content'],
             'category_id'    => $validated['category_id'] ?? null,
             'status'         => $validated['status'],
-            'access_level'   => $validated['access_level'],
+            'access_level'   => $validated['access_level'] ?? 'public',
             'published_at'   => $validated['published_at'],
             'featured_image' => $imagePath,
             'title_en'       => $validated['title_en'] ?? null,
@@ -85,32 +94,31 @@ class ArticleAdminController extends Controller
             'allow_comments' => $request->has('allow_comments'),
             'content_type'   => $validated['content_type'] ?? 'article',
             'reading_time'   => $validated['reading_time'] ?? null,
+            'comment_form_id'=> $validated['comment_form_id'] ?? null,
+            'comment_placement' => $validated['comment_placement'] ?? 'footer',
+            'comment_popup_scroll' => $validated['comment_popup_scroll'] ?? 50,
             'author_id'      => auth()->id(),
+            'cms_author_id'  => $validated['cms_author_id'] ?? null,
         ]);
 
-        $tagIds = [];
-        if (!empty($validated['tags_input'])) {
-            $tagNames = array_filter(array_map('trim', explode(',', $validated['tags_input'])));
-            foreach ($tagNames as $name) {
-                if(empty($name)) continue;
-                $slug = Str::slug($name);
-                if(empty($slug)) {
-                    $slug = 'tag-' . substr(md5($name), 0, 8);
-                }
-                $tag = Tag::firstOrCreate(['name_th' => $name], ['slug' => $slug]);
-                $tagIds[] = $tag->id;
-            }
-        }
+        $tagIds = $request->input('tags', []);
         $article->tags()->sync($tagIds);
 
-        return redirect()->route('custom.admin.articles.index')
+        $redirectRoute = match($request->content_type) {
+            'news' => 'custom.admin.news.index',
+            'activity', 'blog' => 'custom.admin.blog.index',
+            default => 'custom.admin.articles.index',
+        };
+        return redirect()->route($redirectRoute)
             ->with('success', 'สร้างบทความเรียบร้อยแล้ว');
     }
 
     public function edit(Article $article)
     {
         $categories = Category::where('type', 'article')->orWhere('type', 'content')->get();
-        return view('admin.articles.edit', compact('article', 'categories'));
+        $tags = Tag::where('type', 'article')->orWhere('type', 'content')->get();
+        $authors = \App\Models\Author::where('is_active', true)->orderBy('name')->get();
+        return view('admin.articles.edit', compact('article', 'categories', 'tags', 'authors'));
     }
 
     public function update(Request $request, Article $article)
@@ -119,25 +127,29 @@ class ArticleAdminController extends Controller
             'title'        => 'required|string|max:255',
             'slug'         => 'nullable|string|max:255|unique:articles,slug,' . $article->id,
             'excerpt'      => 'nullable|string',
-            'content'      => 'required|string',
+            'content'      => 'nullable|string',
             'category_id'  => 'nullable|exists:categories,id',
             'tags_input'   => 'nullable|string',
             'status'       => 'required|in:draft,published,archived',
-            'access_level' => 'required|in:public,exclusive',
+            'access_level' => 'nullable|in:public,exclusive',
             'published_at' => 'nullable|date',
-            'featured_image' => 'nullable|image|max:2048',
+            'featured_image' => 'nullable|image|max:51200',
             'title_en'     => 'nullable|string|max:255',
             'slug_en'      => 'nullable|string|max:255|unique:articles,slug_en,' . $article->id,
             'excerpt_en'   => 'nullable|string',
             'content_en'   => 'nullable|string',
-            'meta_title'   => 'nullable|string|max:255',
-            'meta_title_en'=> 'nullable|string|max:255',
-            'meta_description'   => 'nullable|string',
-                        'meta_description_en'=> 'nullable|string',
+            'meta_title'   => 'nullable|string|max:60',
+            'meta_title_en'=> 'nullable|string|max:60',
+            'meta_description'   => 'nullable|string|max:160',
+                        'meta_description_en'=> 'nullable|string|max:160',
             'focus_keyword'=> 'nullable|string|max:255',
             'canonical_url'=> 'nullable|url|max:255',
             'content_type' => 'nullable|string|max:50',
             'reading_time' => 'nullable|integer',
+            'comment_form_id' => 'nullable|exists:forms,id',
+            'comment_placement' => 'nullable|string|in:footer,popup',
+            'comment_popup_scroll' => 'nullable|integer|min:0|max:100',
+            'cms_author_id' => 'nullable|exists:authors,id',
         ]);
 
         $slug = $validated['slug'] ?: Str::slug($request->title);
@@ -156,7 +168,7 @@ class ArticleAdminController extends Controller
             'content'        => $validated['content'],
             'category_id'    => $validated['category_id'] ?? null,
             'status'         => $validated['status'],
-            'access_level'   => $validated['access_level'],
+            'access_level'   => $validated['access_level'] ?? 'public',
             'published_at'   => $validated['published_at'],
             'featured_image' => $imagePath,
             'title_en'       => $validated['title_en'] ?? null,
@@ -175,24 +187,21 @@ class ArticleAdminController extends Controller
             'allow_comments' => $request->has('allow_comments'),
             'content_type'   => $validated['content_type'] ?? 'article',
             'reading_time'   => $validated['reading_time'] ?? null,
+            'comment_form_id'=> $validated['comment_form_id'] ?? null,
+            'comment_placement' => $validated['comment_placement'] ?? 'footer',
+            'comment_popup_scroll' => $validated['comment_popup_scroll'] ?? 50,
+            'cms_author_id'  => $validated['cms_author_id'] ?? null,
         ]);
 
-        $tagIds = [];
-        if (!empty($validated['tags_input'])) {
-            $tagNames = array_filter(array_map('trim', explode(',', $validated['tags_input'])));
-            foreach ($tagNames as $name) {
-                if(empty($name)) continue;
-                $slug = Str::slug($name);
-                if(empty($slug)) {
-                    $slug = 'tag-' . substr(md5($name), 0, 8);
-                }
-                $tag = Tag::firstOrCreate(['name_th' => $name], ['slug' => $slug]);
-                $tagIds[] = $tag->id;
-            }
-        }
+        $tagIds = $request->input('tags', []);
         $article->tags()->sync($tagIds);
 
-        return redirect()->route('custom.admin.articles.index')
+        $redirectRoute = match($request->content_type) {
+            'news' => 'custom.admin.news.index',
+            'activity', 'blog' => 'custom.admin.blog.index',
+            default => 'custom.admin.articles.index',
+        };
+        return redirect()->route($redirectRoute)
             ->with('success', 'อัปเดตบทความเรียบร้อยแล้ว');
     }
 

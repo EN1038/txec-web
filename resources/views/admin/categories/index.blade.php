@@ -43,6 +43,9 @@
           <td>
             <div class="td-title">{{ $category->name_th }} <span style="color:var(--text-sub); font-weight:400;">({{ $category->name_en }})</span></div>
             <div class="td-sub">{{ Str::limit($category->description_th, 60) }}</div>
+            <div style="font-size:11px; margin-top:4px; padding:2px 6px; background:{{ $category->bg_color ?? 'var(--g100)' }}; border-radius:4px; display:inline-block; color:{{ $category->text_color ?? 'var(--text-muted)' }};">
+              Type: {{ $category->type }}
+            </div>
           </td>
           <td>
             <code>{{ $category->slug }}</code>
@@ -112,6 +115,15 @@
           <label>Slug *</label>
           <input type="text" name="slug" id="slug" class="form-control" placeholder="auto-generated-slug" required>
         </div>
+        <div class="form-group full">
+          <label>ประเภท (Type) *</label>
+          <select name="type" id="type" class="form-control" required>
+            <option value="article">บทความ (Article)</option>
+            <option value="activity">กิจกรรม</option>
+            <option value="news">ข่าวสาร (News)</option>
+            <option value="content">เนื้อหาทั่วไป (Content)</option>
+          </select>
+        </div>
         <div class="form-group">
           <label>คำอธิบาย (TH)</label>
           <textarea name="description_th" id="description_th" class="form-control" style="min-height:80px;"></textarea>
@@ -119,6 +131,14 @@
         <div class="form-group">
           <label>Description (EN)</label>
           <textarea name="description_en" id="description_en" class="form-control" style="min-height:80px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>สีพื้นหลัง (Background Color)</label>
+          <input type="color" name="bg_color" id="bg_color" class="form-control" style="height: 40px; padding: 2px;" value="#E5E7EB">
+        </div>
+        <div class="form-group">
+          <label>สีตัวอักษร (Text Color)</label>
+          <input type="color" name="text_color" id="text_color" class="form-control" style="height: 40px; padding: 2px;" value="#4B5563">
         </div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
@@ -157,8 +177,11 @@ function editCategory(category) {
   document.getElementById('name_th').value = category.name_th || '';
   document.getElementById('name_en').value = category.name_en || '';
   document.getElementById('slug').value = category.slug || '';
+  document.getElementById('type').value = category.type || 'content';
   document.getElementById('description_th').value = category.description_th || '';
   document.getElementById('description_en').value = category.description_en || '';
+  document.getElementById('bg_color').value = category.bg_color || '#E5E7EB';
+  document.getElementById('text_color').value = category.text_color || '#4B5563';
 }
 
 function generateSlug() {

@@ -59,7 +59,15 @@
       display: inline-block; margin-bottom: 4px;
     }
     .pkg-radio-name { font-size: 13px; font-weight: 700; color: var(--navy); }
-    .pkg-radio-desc { font-size: 11.5px; color: var(--gray, #6B7280); margin-top: 2px; line-height: 1.4; }
+    .pkg-radio-desc { 
+      font-size: 11.5px; 
+      color: var(--gray, #6B7280); 
+      margin-top: 2px; 
+      line-height: 1.4; 
+      white-space: nowrap; 
+      overflow: hidden; 
+      text-overflow: ellipsis; 
+    }
 
     /* ── NEEDS SECTION (conditional) ── */
     .needs-section {
@@ -78,8 +86,12 @@
       font-size: 13px; color: var(--navy); margin-bottom: 14px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .pkg-selector { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .pkg-selector { grid-template-columns: 1fr; }
+      .pkg-radio-desc { white-space: normal; overflow: visible; text-overflow: unset; }
       .page-hero h1 { font-size: 24px; }
     }
 
@@ -163,177 +175,108 @@
         <button class="carousel-arrow prev" id="pkg-prev" onclick="pkgSlide(-1)" aria-label="Previous">&#8249;</button>
         <div class="pkg-carousel">
           <div class="pkg-track" id="pkg-track">
+            @foreach($packages as $pkg)
+              <div class="pkg-card" style="background:{{ $pkg->card_bg }}; @if($pkg->is_enterprise) border-color:#60A5FA; @elseif($pkg->tier_level==0) border-color:#6EE7B7; @endif">
+                @if($pkg->badge_text)
+                  <span class="pkg-card-badge" style="background:{{ $pkg->badge_bg }}; color:{{ $pkg->badge_color }};">{{ $pkg->badge_text }}</span>
+                @endif
+                <div class="pkg-card-title" @if($pkg->is_enterprise) style="color:#fff;" @endif>{{ $pkg->name }}</div>
+                <div class="pkg-card-desc" @if($pkg->is_enterprise) style="color:#BFDBFE;" @endif>{{ $pkg->description }}</div>
+                
+                <div class="quota-rows">
+                  @if($pkg->is_enterprise)
+                    <div class="quota-row" style="background:rgba(255,255,255,0.1);">
+                      <span class="qr-step-badge" style="background:#2563EB;">Step 1</span>
+                      <span style="font-size:13px;font-weight:700;color:#93C5FD;">เลือกได้ไม่จำกัด</span>
+                    </div>
+                    <div class="quota-row" style="background:rgba(255,255,255,0.1);">
+                      <span class="qr-step-badge" style="background:#7C3AED;">Step 2</span>
+                      <span style="font-size:13px;font-weight:700;color:#C4B5FD;">เลือกได้ไม่จำกัด</span>
+                    </div>
+                    <div class="quota-row" style="background:rgba(255,255,255,0.1);">
+                      <span class="qr-step-badge" style="background:#D97706;">Step 3</span>
+                      <span style="font-size:13px;font-weight:700;color:#FCD34D;">เลือกได้ไม่จำกัด</span>
+                    </div>
+                  @elseif($pkg->tier_level == 0)
+                    <div class="quota-row" style="background:rgba(255,255,255,0.7);">
+                      <span style="font-size:13px;font-weight:700;color:#065F46;">สิทธิ์พื้นฐานครบทุกอย่าง</span>
+                    </div>
+                    <div class="quota-row" style="opacity:0.4;">
+                      <span class="qr-step-badge" style="background:#C4B5FD;color:#5B21B6;">Step 1</span>
+                      <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
+                    </div>
+                  @else
+                    {{-- Step 1 --}}
+                    <div class="quota-row qr-s1" @if($pkg->step1_quota == 0) style="opacity:0.4;" @endif>
+                      <span class="qr-step-badge">Step 1</span>
+                      @if($pkg->step1_quota > 0)
+                        <div class="qr-tokens">
+                          @for($i=0; $i<$pkg->step1_quota; $i++) <span class="tok-filled tok-s1"></span> @endfor
+                          @for($i=0; $i<(6-$pkg->step1_quota); $i++) <span class="tok-empty"></span> @endfor
+                        </div>
+                        <span class="qr-label">เลือกได้ {{ $pkg->step1_quota }} จาก 6</span>
+                      @else
+                        <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
+                      @endif
+                    </div>
+                    
+                    {{-- Step 2 --}}
+                    <div class="quota-row qr-s2" @if($pkg->step2_quota == 0) style="opacity:0.4;" @endif>
+                      <span class="qr-step-badge">Step 2</span>
+                      @if($pkg->step2_quota > 0)
+                        <div class="qr-tokens">
+                          @for($i=0; $i<$pkg->step2_quota; $i++) <span class="tok-filled tok-s2"></span> @endfor
+                          @for($i=0; $i<(5-$pkg->step2_quota); $i++) <span class="tok-empty"></span> @endfor
+                        </div>
+                        <span class="qr-label">เลือกได้ {{ $pkg->step2_quota }} จาก 5</span>
+                      @else
+                        <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
+                      @endif
+                    </div>
 
-            {{-- Free --}}
-            <div class="pkg-card" data-num="F" style="background:linear-gradient(145deg,#F0FDF4,#D1FAE5);border-color:#6EE7B7;">
-              <span class="pkg-card-badge" style="background:#065F46;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg> Free</span>
-              <div class="pkg-card-title" style="color:#064E3B;">เริ่มต้นฟรี ไม่มีค่าใช้จ่าย</div>
-              <div class="pkg-card-desc" style="color:#047857;">เหมาะกับองค์กรที่ต้องการทดลองใช้งาน หรือต้องการ Threat Intelligence พื้นฐานก่อน</div>
-              <div class="quota-rows">
-                <div class="quota-row" style="background:rgba(255,255,255,0.7);">
-                  <span style="font-size:13px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg></span>
-                  <span style="font-size:13px;font-weight:700;color:#065F46;">สิทธิ์พื้นฐานครบทุกอย่าง</span>
+                    {{-- Step 3 --}}
+                    @if($pkg->step3_quota > 0 || $pkg->tier_level >= 3)
+                    <div class="quota-row qr-s3" @if($pkg->step3_quota == 0) style="opacity:0.4;" @endif>
+                      <span class="qr-step-badge">Step 3</span>
+                      @if($pkg->step3_quota > 0)
+                        <div class="qr-tokens">
+                          @for($i=0; $i<$pkg->step3_quota; $i++) <span class="tok-filled tok-s3"></span> @endfor
+                          @for($i=0; $i<(7-$pkg->step3_quota); $i++) <span class="tok-empty"></span> @endfor
+                        </div>
+                        <span class="qr-label">เลือกได้ {{ $pkg->step3_quota }} จาก 7</span>
+                      @else
+                        <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
+                      @endif
+                    </div>
+                    @endif
+                  @endif
                 </div>
-                <div class="quota-row" style="opacity:0.4;">
-                  <span class="qr-step-badge" style="background:#C4B5FD;color:#5B21B6;">Step 1</span>
-                  <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
-                </div>
-              </div>
-              <div class="pkg-services">
-                <span style="font-size:11px;color:#065F46;width:100%;margin-bottom:2px;font-weight:600;">ได้รับทันทีเมื่อสมัคร:</span>
-                <span class="svc-chip" style="background:rgba(255,255,255,0.7);color:#064E3B;">Common IOC / MISP</span>
-                <span class="svc-chip" style="background:rgba(255,255,255,0.7);color:#064E3B;">Threat News</span>
-                <span class="svc-chip" style="background:rgba(255,255,255,0.7);color:#064E3B;">Monthly Report</span>
-                <span class="svc-chip" style="background:rgba(255,255,255,0.7);color:#064E3B;">Workshop</span>
-              </div>
-            </div>
 
-            {{-- Tier 1 --}}
-            <div class="pkg-card tier1" data-num="1">
-              <span class="pkg-card-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Tier 1</span>
-              <div class="pkg-card-title">เริ่มต้นความปลอดภัย</div>
-              <div class="pkg-card-desc">เหมาะกับองค์กรที่ต้องการวางรากฐาน Cyber Security ครั้งแรก</div>
-              <div class="quota-rows">
-                <div class="quota-row qr-s1">
-                  <span class="qr-step-badge">Step 1</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
+                @if(!empty($pkg->details))
+                  <div class="pkg-services" style="margin-top:12px;">
+                    <span style="font-size:11px;color:{{ $pkg->is_enterprise ? 'rgba(255,255,255,0.7)' : '#065F46' }};width:100%;margin-bottom:6px;font-weight:600;display:block;">รายละเอียดเพิ่มเติม:</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                      @foreach(array_map('trim', preg_split('/\r\n|\r|\n|,/', $pkg->details)) as $detail)
+                        @if($detail)
+                        <span class="svc-chip" style="background:{{ $pkg->is_enterprise ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.7)' }};color:{{ $pkg->is_enterprise ? '#fff' : '#064E3B' }};font-size:11px;padding:4px 8px;border-radius:20px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> {{ $detail }}</span>
+                        @endif
+                      @endforeach
+                    </div>
                   </div>
-                  <span class="qr-label">เลือกได้ 2 จาก 6 บริการ</span>
-                </div>
-                <div class="quota-row qr-s2" style="opacity:0.4;">
-                  <span class="qr-step-badge" style="background:#C4B5FD;color:#5B21B6;">Step 2</span>
-                  <span class="qr-none">ไม่รวมในแพ็คเกจนี้</span>
-                </div>
-              </div>
-            </div>
+                @endif
 
-            {{-- Tier 2 --}}
-            <div class="pkg-card tier2" data-num="2">
-              <span class="pkg-card-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Tier 2</span>
-              <div class="pkg-card-title">รักษาความปลอดภัยเชิงรุก</div>
-              <div class="pkg-card-desc">เพิ่มมิติการทดสอบเชิงรุก พร้อมรับมือกับ Cyber Threat ขั้นต้น</div>
-              <div class="quota-rows">
-                <div class="quota-row qr-s1">
-                  <span class="qr-step-badge">Step 1</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 2 จาก 6</span>
-                </div>
-                <div class="quota-row qr-s2">
-                  <span class="qr-step-badge">Step 2</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s2"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 1 จาก 5</span>
-                </div>
               </div>
-            </div>
-
-            {{-- Tier 3 --}}
-            <div class="pkg-card tier3" data-num="3">
-              <span class="pkg-card-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Tier 3</span>
-              <div class="pkg-card-title">ความปลอดภัยระดับกลาง</div>
-              <div class="pkg-card-desc">ครอบคลุม 3 Step ครั้งแรก เหมาะกับองค์กรที่ต้องการ Coverage หลายด้าน</div>
-              <div class="quota-rows">
-                <div class="quota-row qr-s1">
-                  <span class="qr-step-badge">Step 1</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 3 จาก 6</span>
-                </div>
-                <div class="quota-row qr-s2">
-                  <span class="qr-step-badge">Step 2</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s2"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 1 จาก 5</span>
-                </div>
-                <div class="quota-row qr-s3">
-                  <span class="qr-step-badge">Step 3</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s3"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 1 จาก 7</span>
-                </div>
-              </div>
-            </div>
-
-            {{-- Tier 4 --}}
-            <div class="pkg-card tier4" data-num="4">
-              <span class="pkg-card-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Tier 4</span>
-              <div class="pkg-card-title">ความปลอดภัยขั้นสูง</div>
-              <div class="pkg-card-desc">ขยาย Step 2 เป็น 2 บริการ ตอบโจทย์องค์กรที่ต้องการ Proactive Security จริงจัง</div>
-              <div class="quota-rows">
-                <div class="quota-row qr-s1">
-                  <span class="qr-step-badge">Step 1</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span><span class="tok-filled tok-s1"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 3 จาก 6</span>
-                </div>
-                <div class="quota-row qr-s2">
-                  <span class="qr-step-badge">Step 2</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s2"></span><span class="tok-filled tok-s2"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 2 จาก 5</span>
-                </div>
-                <div class="quota-row qr-s3">
-                  <span class="qr-step-badge">Step 3</span>
-                  <div class="qr-tokens">
-                    <span class="tok-filled tok-s3"></span>
-                    <span class="tok-empty"></span><span class="tok-empty"></span><span class="tok-empty"></span>
-                  </div>
-                  <span class="qr-label">เลือกได้ 1 จาก 7</span>
-                </div>
-              </div>
-            </div>
-
-            {{-- Enterprise --}}
-            <div class="pkg-card enterprise" data-num="★">
-              <span class="pkg-card-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="#60A5FA" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> Enterprise</span>
-              <div class="pkg-card-title" style="color:#fff;">ปรับแต่งได้ทุกมิติ</div>
-              <div class="pkg-card-desc">ออกแบบแพ็คเกจร่วมกับทีม TXEC — ไม่มีข้อจำกัดด้าน Step หรือจำนวนบริการ</div>
-              <div class="quota-rows">
-                <div class="quota-row" style="background:rgba(255,255,255,0.1);">
-                  <span class="qr-step-badge" style="background:#2563EB;">Step 1</span>
-                  <span style="font-size:13px;font-weight:700;color:#93C5FD;">เลือกได้ไม่จำกัด</span>
-                </div>
-                <div class="quota-row" style="background:rgba(255,255,255,0.1);">
-                  <span class="qr-step-badge" style="background:#7C3AED;">Step 2</span>
-                  <span style="font-size:13px;font-weight:700;color:#C4B5FD;">เลือกได้ไม่จำกัด</span>
-                </div>
-                <div class="quota-row" style="background:rgba(255,255,255,0.1);">
-                  <span class="qr-step-badge" style="background:#D97706;">Step 3</span>
-                  <span style="font-size:13px;font-weight:700;color:#FCD34D;">เลือกได้ไม่จำกัด</span>
-                </div>
-              </div>
-            </div>
-
+            @endforeach
           </div>
         </div>
         <button class="carousel-arrow next" id="pkg-next" onclick="pkgSlide(1)" aria-label="Next">&#8250;</button>
       </div>
       <div class="carousel-nav" id="pkg-nav">
-        <button class="nav-dot active" onclick="pkgGoTo(0)"></button>
-        <button class="nav-dot" onclick="pkgGoTo(1)"></button>
-        <button class="nav-dot" onclick="pkgGoTo(2)"></button>
-        <button class="nav-dot" onclick="pkgGoTo(3)"></button>
-        <button class="nav-dot" onclick="pkgGoTo(4)"></button>
-        <button class="nav-dot" onclick="pkgGoTo(5)"></button>
+        @foreach($packages as $index => $pkg)
+          <button class="nav-dot {{ $loop->first ? 'active' : '' }}" onclick="pkgGoTo({{ $index }})"></button>
+        @endforeach
       </div>
-      <div class="carousel-counter" id="pkg-counter">1 / 6</div>
+      <div class="carousel-counter" id="pkg-counter">1 / {{ count($packages) }}</div>
 
       {{-- Why Join --}}
       <hr class="divider">
@@ -394,253 +337,88 @@
 
         </div>
 
-        <hr class="divider" style="margin:20px 0;">
 
-        {{-- Section 1: Personal Info --}}
-        <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px;">ข้อมูลส่วนตัว</p>
-        <div class="form-grid">
-
-          <div class="form-group">
-            <label for="firstname">ชื่อ <span class="req">*</span></label>
-            <input type="text" id="firstname" name="firstname" placeholder="เช่น สมชาย" required>
+        @if(isset($registerForm))
+        <div style="margin-bottom: 20px; padding: 20px; background: var(--light-bg); border-radius: 10px;">
+          <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px;">ข้อมูลทั่วไป (General Information)</p>
+          <div class="form-grid">
+            @php
+              $placeholderMap = [
+                'firstname' => 'เช่น สมชาย',
+                'lastname' => 'เช่น ใจดี',
+                'phone' => '0812345678',
+                'org_name' => 'เช่น บริษัท ABC จำกัด',
+                'position' => 'เช่น CISO, IT Manager'
+              ];
+            @endphp
+            @foreach($registerForm->customFields as $field)
+              @php 
+                $value = old('custom_fields.'.$field->name); 
+                $ph = $placeholderMap[$field->name] ?? '';
+              @endphp
+              @if($field->type === 'html_script')
+                <div class="full" style="margin-bottom: 15px;">
+                    {!! $field->options !!}
+                </div>
+              @else
+                <div class="form-group {{ in_array($field->type, ['textarea', 'radio', 'checkbox']) ? 'full' : '' }}">
+                  <label for="cf_{{ $field->name }}">{{ $field->label }} @if($field->is_required) <span class="req">*</span> @endif</label>
+                  @if($field->type === 'textarea')
+                    <textarea id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" {{ $field->is_required ? 'required' : '' }}>{{ $value }}</textarea>
+                  @elseif($field->type === 'select')
+                    <select id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" {{ $field->is_required ? 'required' : '' }}>
+                      <option value="" disabled {{ !$value ? 'selected' : '' }}>-- เลือก --</option>
+                      @foreach(array_map('trim', preg_split('/\r\n|\r|\n/', $field->options ?? '')) as $opt)
+                        @if($opt)
+                        <option value="{{ $opt }}" {{ $value == $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                        @endif
+                      @endforeach
+                    </select>
+                  @elseif($field->type === 'radio')
+                    <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:6px;">
+                      @foreach(array_map('trim', preg_split('/\r\n|\r|\n/', $field->options ?? '')) as $opt)
+                        @if($opt)
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="radio" name="custom_fields[{{ $field->name }}]" value="{{ $opt }}" {{ $value == $opt ? 'checked' : '' }} {{ $field->is_required ? 'required' : '' }}> {{ $opt }}</label>
+                        @endif
+                      @endforeach
+                    </div>
+                  @elseif($field->type === 'checkbox')
+                    @php $valArray = is_array($value) ? $value : []; @endphp
+                    <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:6px;">
+                      @foreach(array_map('trim', preg_split('/\r\n|\r|\n/', $field->options ?? '')) as $opt)
+                        @if($opt)
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" name="custom_fields[{{ $field->name }}][]" value="{{ $opt }}" {{ in_array($opt, $valArray) ? 'checked' : '' }}> {{ $opt }}</label>
+                        @endif
+                      @endforeach
+                    </div>
+                  @else
+                    <input type="{{ $field->type === 'email' ? 'email' : ($field->type === 'tel' ? 'tel' : ($field->type === 'date' ? 'date' : 'text')) }}" id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" value="{{ $value }}" placeholder="{{ $ph }}" {{ $field->is_required ? 'required' : '' }}>
+                  @endif
+                </div>
+              @endif
+            @endforeach
           </div>
-
-          <div class="form-group">
-            <label for="lastname">นามสกุล <span class="req">*</span></label>
-            <input type="text" id="lastname" name="lastname" placeholder="เช่น ใจดี" required>
-          </div>
-
-          <div class="form-group">
-            <label for="birthdate">วันเกิด</label>
-            <input type="date" id="birthdate" name="birthdate">
-          </div>
-
-          <div class="form-group">
-            <label for="gender">เพศ</label>
-            <select id="gender" name="gender">
-              <option value="" disabled selected>— เลือกเพศ —</option>
-              <option>ชาย</option>
-              <option>หญิง</option>
-              <option>ไม่ระบุ</option>
-            </select>
-          </div>
-
-          <div class="form-group full">
-            <label for="phone">เบอร์โทรศัพท์</label>
-            <input type="tel" id="phone" name="phone" placeholder="0812345678">
-          </div>
-
         </div>
-
-        <hr class="divider" style="margin:20px 0;">
-
-        {{-- Section 2: Organization Info --}}
-        <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px;">ข้อมูลองค์กร</p>
-        <div class="form-grid">
-
-          <div class="form-group">
-            <label for="org_name">ชื่อองค์กร / บริษัท <span class="req">*</span></label>
-            <input type="text" id="org_name" name="org_name" placeholder="เช่น บริษัท ABC จำกัด" required>
-          </div>
-
-          <div class="form-group">
-            <label for="position">ตำแหน่ง</label>
-            <input type="text" id="position" name="position" placeholder="เช่น CISO, IT Manager">
-          </div>
-
-          <div class="form-group">
-            <label for="industry">อุตสาหกรรม <span class="req">*</span></label>
-            <select id="industry" name="industry" required>
-              <option value="" disabled selected>— เลือกอุตสาหกรรม —</option>
-              <option>การเงิน / ธนาคาร / ประกันภัย</option>
-              <option>โทรคมนาคม / เทคโนโลยี</option>
-              <option>สาธารณสุข / โรงพยาบาล</option>
-              <option>ภาครัฐ / รัฐวิสาหกิจ</option>
-              <option>ค้าปลีก / E-Commerce</option>
-              <option>พลังงาน / สาธารณูปโภค</option>
-              <option>การศึกษา</option>
-              <option>โลจิสติกส์ / ขนส่ง</option>
-              <option>อสังหาริมทรัพย์ / ก่อสร้าง</option>
-              <option>สื่อ / บันเทิง</option>
-              <option>อื่นๆ</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="org_size">ขนาดองค์กร <span class="req">*</span></label>
-            <select id="org_size" name="org_size" required>
-              <option value="" disabled selected>— เลือกขนาด —</option>
-              <option>1–50 คน (SME)</option>
-              <option>51–200 คน</option>
-              <option>201–500 คน</option>
-              <option>501–1,000 คน</option>
-              <option>1,001–5,000 คน</option>
-              <option>5,000+ คน (Enterprise)</option>
-            </select>
-          </div>
-
-        </div>
-
-        <hr class="divider" style="margin:20px 0;">
+        @endif
 
         {{-- Section 3: Package Selection --}}
-        <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:6px;">แพ็คเกจที่สนใจ <span class="req">*</span></p>
+        <hr class="divider" style="margin:20px 0;">
+        <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:6px;">เลือกแพ็คเกจที่สนใจ <span class="req">*</span></p>
         <p style="font-size:13px;color:#6B7280;margin-bottom:16px;">เลือกแพ็คเกจเริ่มต้น — สามารถเปลี่ยนแปลงได้ภายหลัง</p>
-
+        
         <div class="pkg-selector">
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_free" value="Free" class="pkg-radio" checked>
-            <label for="pkg_free" class="pkg-radio-label">
-              <span class="pkg-check"></span>
-              <span class="pkg-radio-tier" style="background:#D1FAE5;color:#065F46;">Free</span>
-              <div class="pkg-radio-name">Starter</div>
-              <div class="pkg-radio-desc">Threat Intelligence พื้นฐาน + Exclusive Blog</div>
+          @foreach($packages as $pkg)
+          <div style="height: 100%; display: flex; flex-direction: column;">
+            <input type="radio" name="selected_pkg" id="pkg_{{ $pkg->id }}" value="{{ $pkg->name }}" class="pkg-radio" {{ $loop->first ? 'checked' : '' }}>
+            <label for="pkg_{{ $pkg->id }}" class="pkg-radio-label" title="{{ $pkg->description }}" style="flex: 1; @if($pkg->is_enterprise) background:linear-gradient(135deg,#0D0D1A,#1B3A8C);border-color:#2563EB; @endif">
+              <span class="pkg-check" @if($pkg->is_enterprise) style="border-color:rgba(255,255,255,0.3);" @endif></span>
+              <span class="pkg-radio-tier" style="background:{{ $pkg->badge_bg ?? '#D1FAE5' }};color:{{ $pkg->badge_color ?? '#065F46' }};">{{ $pkg->badge_text ?? $pkg->name }}</span>
+              <div class="pkg-radio-name" @if($pkg->is_enterprise) style="color:#fff;" @endif>{{ $pkg->name }}</div>
+              <div class="pkg-radio-desc" @if($pkg->is_enterprise) style="color:rgba(255,255,255,0.55);" @endif>{{ $pkg->description }}</div>
             </label>
           </div>
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_t1" value="Tier 1" class="pkg-radio">
-            <label for="pkg_t1" class="pkg-radio-label">
-              <span class="pkg-check"></span>
-              <span class="pkg-radio-tier" style="background:#DBEAFE;color:#1d4ed8;">Tier 1</span>
-              <div class="pkg-radio-name">Essential</div>
-              <div class="pkg-radio-desc">Step 1 — วางรากฐานความปลอดภัย</div>
-            </label>
-          </div>
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_t2" value="Tier 2" class="pkg-radio">
-            <label for="pkg_t2" class="pkg-radio-label">
-              <span class="pkg-check"></span>
-              <span class="pkg-radio-tier" style="background:#EDE9FE;color:#5b21b6;">Tier 2</span>
-              <div class="pkg-radio-name">Professional</div>
-              <div class="pkg-radio-desc">Step 1+2 — เพิ่มมิติเชิงรุก</div>
-            </label>
-          </div>
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_t3" value="Tier 3" class="pkg-radio">
-            <label for="pkg_t3" class="pkg-radio-label">
-              <span class="pkg-check"></span>
-              <span class="pkg-radio-tier" style="background:#FED7AA;color:#92400e;">Tier 3</span>
-              <div class="pkg-radio-name">Advanced</div>
-              <div class="pkg-radio-desc">Step 1+2+3 — Coverage ครบทุกด้าน</div>
-            </label>
-          </div>
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_t4" value="Tier 4" class="pkg-radio">
-            <label for="pkg_t4" class="pkg-radio-label">
-              <span class="pkg-check"></span>
-              <span class="pkg-radio-tier" style="background:#FECACA;color:#991b1b;">Tier 4</span>
-              <div class="pkg-radio-name">Premium</div>
-              <div class="pkg-radio-desc">Step 1+2+3 ขยาย — Proactive จริงจัง</div>
-            </label>
-          </div>
-
-          <div>
-            <input type="radio" name="selected_pkg" id="pkg_ent" value="Enterprise" class="pkg-radio">
-            <label for="pkg_ent" class="pkg-radio-label" style="background:linear-gradient(135deg,#0D0D1A,#1B3A8C);border-color:#2563EB;">
-              <span class="pkg-check" style="border-color:rgba(255,255,255,0.3);"></span>
-              <span class="pkg-radio-tier" style="background:rgba(37,99,235,0.4);color:#93C5FD;">Enterprise</span>
-              <div class="pkg-radio-name" style="color:#fff;">Unlimited</div>
-              <div class="pkg-radio-desc" style="color:rgba(255,255,255,0.55);">Custom — ออกแบบร่วมกับทีม TXEC</div>
-            </label>
-          </div>
-
+          @endforeach
         </div>
-
-        {{-- Needs Section (ซ่อนเมื่อเลือก Free) --}}
-        <div class="needs-section" id="needs-section">
-          <div class="needs-notice">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg> เพื่อให้ทีม TXEC จัดทำ Proposal ที่ตรงกับความต้องการ กรุณาเลือกบริการที่องค์กรสนใจเพิ่มเติม
-          </div>
-
-          <div class="step-interest-block">
-            <div class="step-interest-head s1">
-              <span style="background:rgba(255,255,255,0.25);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;">1</span>
-              Step 1 — รากฐานความปลอดภัย
-            </div>
-            <div class="step-interest-body">
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="VA SCAN"> VA SCAN</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Cybersecurity Awareness"> Cybersecurity Awareness</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="CIS Benchmark"> CIS Benchmark</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Credential Leak Monitoring"> Credential Leak Monitoring</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Cyberrange"> Cyberrange</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Threat Insights S"> Threat Insights S</label>
-            </div>
-          </div>
-
-          <div class="step-interest-block">
-            <div class="step-interest-head s2">
-              <span style="background:rgba(255,255,255,0.25);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;">2</span>
-              Step 2 — ทดสอบเชิงรุก
-            </div>
-            <div class="step-interest-body">
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Pentest 15MD"> Pentest</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Phishing Simulation"> E-Mail Phishing Simulation</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="SOC 10GB"> SOC Monitoring</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Threat Hunting"> Threat Hunting</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Threat Insights M"> Threat Insights M</label>
-            </div>
-          </div>
-
-          <div class="step-interest-block">
-            <div class="step-interest-head s3">
-              <span style="background:rgba(255,255,255,0.25);width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;">3</span>
-              Step 3 — ระดับองค์กรขั้นสูง
-            </div>
-            <div class="step-interest-body">
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Cyber Drill"> Cyber Drill – Table Top</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="iPentest"> iPentest</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="SOC 25GB+IR"> SOC 25 GB + Incident Response</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="ASV SCAN"> ASV SCAN</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Threat Insights L"> Threat Insights L</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Pentest 60MD"> Pentest (60 Mandays)</label>
-              <label class="cb-item"><input type="checkbox" name="interest[]" value="Attack Simulation"> Table Top + Attack Simulation</label>
-            </div>
-          </div>
-
-          <hr class="divider" style="margin:20px 0;">
-
-          {{-- ข้อมูลเพิ่มเติม --}}
-          <p style="font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:14px;">ข้อมูลเพิ่มเติม</p>
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label for="timeline">ระยะเวลาที่ต้องการเริ่มใช้งาน</label>
-              <select id="timeline" name="timeline">
-                <option value="" disabled selected>— เลือกช่วงเวลา —</option>
-                <option>ทันที (ภายใน 1 เดือน)</option>
-                <option>1–3 เดือน</option>
-                <option>3–6 เดือน</option>
-                <option>มากกว่า 6 เดือน</option>
-                <option>ยังไม่แน่ใจ / ต้องการข้อมูลก่อน</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="heard_from">รู้จัก TXEC จากช่องทางใด</label>
-              <select id="heard_from" name="heard_from">
-                <option value="" disabled selected>— เลือกช่องทาง —</option>
-                <option>Threat Talk / งาน Event</option>
-                <option>อีเมล / จดหมายข่าว</option>
-                <option>แนะนำโดยเพื่อน / คู่ค้า</option>
-                <option>SOSECURE Sales Team</option>
-                <option>LinkedIn / Social Media</option>
-                <option>อื่นๆ</option>
-              </select>
-            </div>
-
-            <div class="form-group full">
-              <label for="notes">ข้อความเพิ่มเติม / คำถามที่ต้องการสอบถาม</label>
-              <textarea id="notes" name="notes" placeholder="เช่น มีระบบ SIEM อยู่แล้ว ต้องการเชื่อมต่อกับ MISP, หรือสอบถามรายละเอียดแพ็คเกจ Enterprise..."></textarea>
-            </div>
-
-          </div>
-
-        </div>{{-- /needs-section --}}
 
         {{-- PDPA --}}
         <div class="pdpa-box">
@@ -670,6 +448,42 @@
     </div>{{-- /form-section --}}
 
   </div>{{-- /page-wrap --}}
+
+  {{-- OTP Modal Overlay --}}
+  <div id="otpOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9998;backdrop-filter:blur(4px);"></div>
+  
+  {{-- OTP Modal Box --}}
+  <div id="otpModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.25);z-index:9999;width:90%;max-width:400px;padding:32px;text-align:center;">
+    <button type="button" onclick="document.getElementById('otpOverlay').style.display='none'; document.getElementById('otpModal').style.display='none'; clearInterval(otpCountdownInterval);" style="position:absolute; top:16px; right:16px; background:none; border:none; cursor:pointer; color:#9CA3AF; padding:4px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background 0.2s, color 0.2s;" onmouseover="this.style.background='#F3F4F6';this.style.color='#4B5563'" onmouseout="this.style.background='none';this.style.color='#9CA3AF'">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div style="width:64px;height:64px;background:#EFF6FF;color:#2563EB;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+      <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+    </div>
+    <h3 style="font-size:22px;color:var(--navy);font-weight:700;margin-bottom:8px;">ยืนยันอีเมลของคุณ</h3>
+    <p style="color:#6B7280;font-size:14px;margin-bottom:16px;">เราได้ส่งรหัส OTP 6 หลักไปที่อีเมลของคุณแล้ว<br>กรุณากรอกรหัสเพื่อเสร็จสิ้นการสมัครสมาชิก</p>
+    
+    <div id="otpRefDisplay" style="color:#4B5563;font-size:15px;font-weight:600;margin-bottom:8px;display:none;">
+      Ref: <span id="otpRefCode"></span>
+    </div>
+    
+    <div id="otpTimerDisplay" style="color:#F59E0B;font-size:15px;font-weight:600;margin-bottom:16px;display:none;">
+      รหัสจะหมดอายุใน <span id="otpCountdown">05:00</span>
+    </div>
+
+    <form id="otpForm">
+      <input type="text" id="otpInput" maxlength="6" pattern="\d{6}" required placeholder="000000" style="width:100%;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border:2px solid #E5E7EB;border-radius:8px;margin-bottom:16px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='#E5E7EB'" oninvalid="this.setCustomValidity('โปรดกรอกจำนวนให้ครบ')" oninput="this.setCustomValidity('')">
+      <div id="otpErrorMsg" style="color:#EF4444;font-size:13px;margin-bottom:16px;display:none;">รหัส OTP ไม่ถูกต้อง กรุณาลองใหม่</div>
+      
+      <button type="submit" id="btnVerifyOtp" style="width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px;margin-bottom:16px;transition:background 0.2s;">
+        ยืนยันรหัส OTP
+      </button>
+    </form>
+    
+    <div id="resendOtpContainer" style="font-size:13px;color:#6B7280;display:none;">
+      ไม่ได้รับอีเมล? <button type="button" id="btnResendOtp" style="background:none;border:none;color:var(--blue);font-weight:600;cursor:pointer;padding:0;text-decoration:underline;">ส่งรหัสใหม่</button>
+    </div>
+  </div>
 
 @endsection
 
@@ -705,6 +519,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var needsSection = document.getElementById('needs-section');
 
   function toggleNeeds() {
+    if (!needsSection) return;
     var selected = document.querySelector('input[name="selected_pkg"]:checked');
     if (selected && selected.value !== 'Free') {
       needsSection.classList.add('show');
@@ -728,14 +543,85 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  var indParam = urlParams.get('industry');
+  if (indParam) {
+      var indEl = document.getElementById('cf_industry');
+      if (indEl) {
+          Array.from(indEl.options).forEach(function(opt) {
+              if (opt.value === indParam) opt.selected = true;
+          });
+      }
+  }
+
+  var regParam = urlParams.get('region');
+  if (regParam) {
+      var regEl = document.getElementById('cf_region');
+      if (regEl) {
+          Array.from(regEl.options).forEach(function(opt) {
+              if (opt.value === regParam) opt.selected = true;
+          });
+      }
+  }
+
+  /* ── PDPA CHECKBOX LOGIC ── */
+  var pdpaCheckbox = document.getElementById('pdpa');
+  var submitBtn = document.getElementById('submitBtn');
+  if (pdpaCheckbox && submitBtn) {
+      submitBtn.disabled = !pdpaCheckbox.checked;
+      submitBtn.style.opacity = pdpaCheckbox.checked ? '1' : '0.5';
+      submitBtn.style.cursor = pdpaCheckbox.checked ? 'pointer' : 'not-allowed';
+      pdpaCheckbox.addEventListener('change', function() {
+          submitBtn.disabled = !this.checked;
+          submitBtn.style.opacity = this.checked ? '1' : '0.5';
+          submitBtn.style.cursor = this.checked ? 'pointer' : 'not-allowed';
+      });
+  }
+
   /* ── FORM SUBMISSION ── */
   var form = document.getElementById('txec-form');
   var successMsg = document.getElementById('successMsg');
-  var submitBtn = document.getElementById('submitBtn');
 
   if (form) {
+    var clearError = function(e) {
+      var el = e.target;
+      if (el.classList && el.classList.contains('input-error')) {
+          el.classList.remove('input-error');
+      }
+      var group = el.closest ? el.closest('.form-group') : null;
+      if (group) {
+          var err = group.querySelector('.field-error');
+          if (err) err.remove();
+      } else if (el.parentNode) {
+          var err = el.parentNode.querySelector('.field-error');
+          if (err) err.remove();
+      }
+    };
+    form.addEventListener('input', clearError);
+    form.addEventListener('change', clearError);
+
     form.addEventListener('submit', function(e) {
       e.preventDefault();
+
+      var emailInput = document.getElementById('reg_email');
+      if (emailInput && emailInput.value) {
+          var freeDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com', 'mail.com', 'aol.com', 'protonmail.com'];
+          var domain = emailInput.value.split('@')[1];
+          if (domain && freeDomains.includes(domain.toLowerCase())) {
+              emailInput.classList.add('input-error');
+              emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              Swal.fire({
+                  icon: 'warning',
+                  title: 'อีเมลไม่รองรับ',
+                  text: 'กรุณาใช้อีเมลขององค์กร (ไม่อนุญาตให้อีเมลฟรี เช่น @gmail.com)',
+                  confirmButtonColor: '#002C6A',
+                  returnFocus: false
+              }).then(function() {
+                  emailInput.focus();
+              });
+              return;
+          }
+      }
+
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> กำลังส่งข้อมูล...';
 
@@ -749,7 +635,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var selectedPkg = document.querySelector('input[name="selected_pkg"]:checked');
       if (selectedPkg) formData.append('package', selectedPkg.value);
 
-      fetch('/register', {
+      fetch('{{ route('txec.register.submit', ['locale' => app()->getLocale()]) }}', {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
@@ -763,35 +649,213 @@ document.addEventListener('DOMContentLoaded', function() {
           // แสดง validation errors
           submitBtn.disabled = false;
           submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
+          var errorMessages = [];
           Object.entries(result.data.errors).forEach(function([field, messages]) {
-            var input = form.querySelector('[name="' + field + '"]');
-            if (input) {
+            errorMessages.push(messages[0]);
+            var searchField = field;
+            if (field.includes('.')) {
+              var parts = field.split('.');
+              searchField = parts[0] + '[' + parts.slice(1).join('][') + ']';
+            }
+            
+            var targetInputs = [];
+            var mainInput = form.querySelector('[name="' + searchField + '"]');
+            if (mainInput) targetInputs.push(mainInput);
+            
+            // If it's a password mismatch error, also highlight password_confirmation
+            if (field === 'password' && messages[0].includes('ไม่ตรงกัน')) {
+                var confirmInput = form.querySelector('[name="password_confirmation"]');
+                if (confirmInput) targetInputs.push(confirmInput);
+            }
+
+            targetInputs.forEach(function(input) {
               input.classList.add('input-error');
               var errEl = document.createElement('div');
               errEl.className = 'field-error';
               errEl.textContent = messages[0];
-              input.parentNode.appendChild(errEl);
-            }
+              // If it's a radio/checkbox group, we might want to append to the parent
+              if (input.type === 'radio' || input.type === 'checkbox') {
+                  input.closest('.form-group') ? input.closest('.form-group').appendChild(errEl) : input.parentNode.appendChild(errEl);
+              } else {
+                  input.parentNode.appendChild(errEl);
+              }
+            });
           });
           // Scroll to first error
           var firstError = form.querySelector('.input-error');
-          if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (firstError) {
+              firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+              if (typeof Swal !== 'undefined') {
+                  Swal.fire({
+                      toast: true, position: 'top-end', icon: 'error',
+                      title: 'พบข้อผิดพลาด', html: errorMessages.join('<br>'),
+                      showConfirmButton: false, timer: 6000, timerProgressBar: true
+                  });
+              } else {
+                  alert("พบข้อผิดพลาด:\n" + errorMessages.join("\n"));
+              }
+          }
         } else if (result.data.success) {
-          form.style.display = 'none';
-          successMsg.style.display = 'block';
-          window.scrollTo({ top: successMsg.offsetTop - 150, behavior: 'smooth' });
+          if (result.data.require_otp) {
+              // แสดง OTP Modal
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = 'สมัครสมาชิก TXEC'; // คืนค่าปุ่ม
+              document.getElementById('otpOverlay').style.display = 'block';
+              document.getElementById('otpModal').style.display = 'block';
+              document.getElementById('otpInput').focus();
+              
+              if (result.data.ref) {
+                  document.getElementById('otpRefCode').textContent = result.data.ref;
+                  document.getElementById('otpRefDisplay').style.display = 'block';
+              }
+              
+              // เริ่มจับเวลา 5 นาที (300 วินาที)
+              if (typeof startOtpTimer === 'function') startOtpTimer(300);
+          } else if (result.data.redirect) {
+              window.location.href = result.data.redirect;
+          } else {
+              form.style.display = 'none';
+              successMsg.style.display = 'block';
+              window.scrollTo({ top: successMsg.offsetTop - 150, behavior: 'smooth' });
+          }
         } else {
           submitBtn.disabled = false;
           submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
-          alert(result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+          if (typeof Swal !== 'undefined') {
+              Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'ผิดพลาด', text: result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
+          } else {
+              alert(result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+          }
         }
       }).catch(function(err) {
         console.error('Error:', err);
         submitBtn.disabled = false;
         submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
-        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่');
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การเชื่อมต่อขัดข้อง', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
+        } else {
+            alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่');
+        }
       });
     });
+  }
+
+  /* ── OTP LOGIC ── */
+  var otpForm = document.getElementById('otpForm');
+  var otpCountdownInterval;
+  
+  function startOtpTimer(durationSeconds) {
+      clearInterval(otpCountdownInterval);
+      var timerDisplay = document.getElementById('otpTimerDisplay');
+      var countdownEl = document.getElementById('otpCountdown');
+      var btnVerify = document.getElementById('btnVerifyOtp');
+      var otpInput = document.getElementById('otpInput');
+      var errormsg = document.getElementById('otpErrorMsg');
+      var resendContainer = document.getElementById('resendOtpContainer');
+      
+      timerDisplay.style.display = 'block';
+      btnVerify.disabled = false;
+      otpInput.disabled = false;
+      if (resendContainer) resendContainer.style.display = 'none';
+      
+      var timer = durationSeconds, minutes, seconds;
+      otpCountdownInterval = setInterval(function () {
+          minutes = parseInt(timer / 60, 10);
+          seconds = parseInt(timer % 60, 10);
+
+          minutes = minutes < 10 ? "0" + minutes : minutes;
+          seconds = seconds < 10 ? "0" + seconds : seconds;
+
+          countdownEl.textContent = minutes + ":" + seconds;
+
+          if (--timer < 0) {
+              clearInterval(otpCountdownInterval);
+              countdownEl.textContent = "00:00";
+              timerDisplay.style.color = '#EF4444';
+              btnVerify.disabled = true;
+              otpInput.disabled = true;
+              errormsg.textContent = 'รหัส OTP หมดอายุแล้ว กรุณากดส่งรหัสใหม่';
+              errormsg.style.display = 'block';
+              if (resendContainer) resendContainer.style.display = 'block';
+          } else {
+              timerDisplay.style.color = '#F59E0B';
+          }
+      }, 1000);
+  }
+
+  if (otpForm) {
+      otpForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var otp = document.getElementById('otpInput').value;
+          var btnVerify = document.getElementById('btnVerifyOtp');
+          var errormsg = document.getElementById('otpErrorMsg');
+          
+          btnVerify.disabled = true;
+          btnVerify.innerHTML = 'กำลังตรวจสอบ...';
+          errormsg.style.display = 'none';
+          
+          fetch('{{ route("txec.register.verify-otp", ["locale" => app()->getLocale()]) }}', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+              },
+              body: JSON.stringify({ otp: otp })
+          }).then(res => res.json()).then(data => {
+              if (data.success) {
+                  clearInterval(otpCountdownInterval);
+                  document.getElementById('otpModal').innerHTML = '<div style="padding: 20px;"><div style="width:64px;height:64px;background:#10B981;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><h3 style="color:#065F46;font-size:22px;margin-bottom:10px;">ยืนยันสำเร็จ</h3></div>';
+                  setTimeout(() => {
+                      if (data.redirect) window.location.href = data.redirect;
+                  }, 1500);
+              } else {
+                  btnVerify.disabled = false;
+                  btnVerify.innerHTML = 'ยืนยันรหัส OTP';
+                  errormsg.textContent = data.message || 'รหัส OTP ไม่ถูกต้อง';
+                  errormsg.style.display = 'block';
+              }
+          }).catch(err => {
+              btnVerify.disabled = false;
+              btnVerify.innerHTML = 'ยืนยันรหัส OTP';
+              errormsg.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+              errormsg.style.display = 'block';
+          });
+      });
+      
+      document.getElementById('btnResendOtp').addEventListener('click', function() {
+          var btnResend = this;
+          var errormsg = document.getElementById('otpErrorMsg');
+          btnResend.disabled = true;
+          btnResend.textContent = 'กำลังส่ง...';
+          
+          fetch('{{ route("txec.register.resend-otp", ["locale" => app()->getLocale()]) }}', {
+              method: 'POST',
+              headers: {
+                  'Accept': 'application/json',
+                  'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+              }
+          }).then(res => res.json()).then(data => {
+              if (data.success) {
+                  // รีเซ็ตการแจ้งเตือนและการนับเวลา
+                  errormsg.style.display = 'none';
+                  document.getElementById('otpInput').value = '';
+                  if (data.ref) {
+                      document.getElementById('otpRefCode').textContent = data.ref;
+                      document.getElementById('otpRefDisplay').style.display = 'block';
+                  }
+                  startOtpTimer(300); // 5 นาที = 300 วินาที
+                  
+                  btnResend.textContent = 'ส่งรหัสใหม่';
+                  btnResend.disabled = false;
+              } else {
+                  alert(data.message || 'เกิดข้อผิดพลาดในการขอรหัสใหม่');
+                  btnResend.disabled = false;
+                  btnResend.textContent = 'ส่งรหัสใหม่';
+              }
+          });
+      });
   }
 });
 </script>

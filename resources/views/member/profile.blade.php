@@ -150,6 +150,26 @@
 @endsection
 
 @section('content')
+@php
+  $profileUser = auth()->user();
+  $profileName = trim(($profileUser->firstname ?? '') . ' ' . ($profileUser->lastname ?? ''));
+  if ($profileName === '') {
+      $profileName = $profileUser->name ?? 'สมาชิก';
+  }
+  
+  $packageMap = [
+      'Free' => 'Starter',
+      'Tier 1' => 'Essential',
+      'Tier 2' => 'Professional',
+      'Tier 3' => 'Advanced',
+      'Tier 4' => 'Premium',
+      'Enterprise' => 'Unlimited'
+  ];
+  $rawPackage = $profileUser->package ?? 'Free';
+  $displayPackageName = $packageMap[$rawPackage] ?? $rawPackage;
+  
+  $profilePackage = strtolower((string) $rawPackage);
+@endphp
 <div class="profile-page">
   <div class="profile-container">
 
@@ -160,11 +180,11 @@
         <div class="profile-avatar">
           {{ strtoupper(substr(auth()->user()->firstname ?? auth()->user()->name, 0, 1)) }}
         </div>
-        <div class="profile-name">{{ auth()->user()->firstname }} {{ auth()->user()->lastname }}</div>
-        <div class="profile-email">{{ auth()->user()->email }}</div>
-        <span class="profile-badge {{ strtolower(auth()->user()->package) === 'free' ? 'free' : (strtolower(auth()->user()->package) === 'enterprise' ? 'enterprise' : '') }}">
+        <div class="profile-name">{{ $profileName }}</div>
+        <div class="profile-email">{{ $profileUser->email }}</div>
+        <span class="profile-badge {{ $profilePackage === 'free' ? 'free' : ($profilePackage === 'enterprise' ? 'enterprise' : '') }}">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
-          {{ auth()->user()->package ?? 'Free' }}
+          {{ $displayPackageName }}
         </span>
       </div>
 
@@ -332,7 +352,7 @@
         <div class="package-current">
           <div>
             <div class="package-info-label">แพ็คเกจปัจจุบัน</div>
-            <div class="package-info-name">{{ auth()->user()->package ?? 'Free' }}</div>
+            <div class="package-info-name">{{ $displayPackageName }}</div>
           </div>
           <a href="{{ route('txec.packages') }}" class="package-upgrade-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>

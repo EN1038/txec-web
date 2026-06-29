@@ -16,34 +16,33 @@
     <!-- Filters & Actions -->
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
       
-      <div class="search-box" style="width: 220px; background-color: #fff; border: 1px solid #e5e7eb; border-radius: 8px;">
+      <div class="search-box">
         <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="color:#9ca3af"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-        <input type="text" placeholder="ค้นหาบทความ..." id="searchInput" oninput="filterTable(this.value)" style="border:none; outline:none; background:transparent; width:100%; padding: 8px 0;">
+        <input type="text" placeholder="ค้นหาบทความ..." id="searchInput" oninput="applyFilters('articleTable')">
       </div>
       
-      <select class="form-control" style="width:auto; min-width: 120px; background-color: #fff;" onchange="filterStatus(this.value)">
+      <select id="statusFilter" class="form-control" style="width:auto; min-width: 120px; background-color: #fff;" onchange="applyFilters('articleTable')">
         <option value="">ทุกสถานะ</option>
         <option value="published">เผยแพร่</option>
         <option value="draft">ฉบับร่าง</option>
-        <option value="archived">เก็บถาวร</option>
       </select>
       
-      <select class="form-control" style="width:auto; min-width: 120px; background-color: #fff;">
-        <option value="">ทุกประเภท</option>
-        <option value="article">บทความ</option>
-        <option value="news">ข่าวสาร</option>
-      </select>
-      
-      <select class="form-control" style="width:auto; min-width: 130px; background-color: #fff;">
+      <select id="categoryFilter" class="form-control" style="width:auto; min-width: 130px; background-color: #fff;" onchange="applyFilters('articleTable')">
         <option value="">ทุกหมวดหมู่</option>
         @foreach(\App\Models\Category::all() as $cat)
           <option value="{{ $cat->id }}">{{ $cat->name_th }}</option>
         @endforeach
       </select>
       
-      <select class="form-control" style="width:auto; min-width: 120px; background-color: #fff;">
+      <select id="authorFilter" class="form-control" style="width:auto; min-width: 120px; background-color: #fff;" onchange="applyFilters('articleTable')">
         <option value="">ผู้เขียนทั้งหมด</option>
-        <option value="1">Super Admin</option>
+        @php
+          $activeAuthorIds = \App\Models\Article::where('content_type', '!=', 'news')->whereNotNull('cms_author_id')->pluck('cms_author_id')->unique();
+          $authors = \App\Models\Author::whereIn('id', $activeAuthorIds)->orderBy('name')->get();
+        @endphp
+        @foreach($authors as $author)
+          <option value="{{ $author->id }}">{{ $author->name }}</option>
+        @endforeach
       </select>
 
       <a href="{{ route('custom.admin.articles.create') }}" class="btn btn-primary" style="white-space: nowrap; background: #6366f1; border-color: #6366f1; margin-left: 4px;">
@@ -57,11 +56,11 @@
     <table id="articleTable">
       <thead>
         <tr>
-          <th style="width: 40px; text-align: center;"><input type="checkbox" class="modern-checkbox" title="เลือกทั้งหมด"></th>
           <th>หัวข้อ</th>
           <th>หมวดหมู่</th>
           <th>ประเภท</th>
           <th>สถานะ</th>
+          <th>การเข้าถึง</th>
           <th>VIEWS</th>
           <th>วันที่</th>
           <th style="text-align:right">การดำเนินการ</th>
@@ -69,8 +68,7 @@
       </thead>
       <tbody>
         @forelse($articles as $i => $article)
-          <tr data-status="{{ $article->status }}" data-title="{{ strtolower($article->title) }}">
-            <td style="text-align: center;"><input type="checkbox" class="modern-checkbox"></td>
+          <tr data-status="{{ $article->status }}" data-category="{{ $article->category_id }}" data-author="{{ $article->cms_author_id ?? '' }}" data-title="{{ strtolower($article->title) }}">
             <td>
               <div class="title-cell">
                 @if($article->featured_image)
@@ -105,6 +103,17 @@
                 <span class="status-pill archived">
                   <svg fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd"></path></svg>
                   เก็บถาวร
+                </span>
+              @endif
+            </td>
+            <td>
+              @if($article->access_level === 'exclusive')
+                <span class="type-pill" style="background:#fef3c7;color:#d97706;border:1px solid #fde68a;">
+                  <svg fill="currentColor" viewBox="0 0 20 20" style="width:12px;height:12px;display:inline-block;vertical-align:text-top"><path fill-rule="evenodd" d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 015.905-.75 1 1 0 001.937-.5A5.002 5.002 0 0010 2z" clip-rule="evenodd"></path></svg> สมาชิก
+                </span>
+              @else
+                <span class="type-pill" style="background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;">
+                  <svg fill="currentColor" viewBox="0 0 20 20" style="width:12px;height:12px;display:inline-block;vertical-align:text-top"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg> สาธารณะ
                 </span>
               @endif
             </td>
@@ -155,22 +164,4 @@
 @endsection
 
 @section('scripts')
-<script>
-function filterTable(q) {
-  q = q.toLowerCase();
-  document.querySelectorAll('#articleTable tbody tr').forEach(row => {
-    const title = row.dataset.title || '';
-    row.style.display = title.includes(q) ? '' : 'none';
-  });
-}
-function filterStatus(status) {
-  document.querySelectorAll('#articleTable tbody tr').forEach(row => {
-    if (!status || row.dataset.status === status) {
-      row.style.display = '';
-    } else {
-      row.style.display = 'none';
-    }
-  });
-}
-</script>
 @endsection

@@ -6,15 +6,15 @@
 <style>
   .auth-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #080f3e 0%, #0d1a6b 40%, #1a2a8a 100%);
+    background: url('{{ asset('images/login_bg.png') }}') center/cover no-repeat;
     display: flex; align-items: center; justify-content: center;
     padding: 100px 20px 40px; position: relative; overflow: hidden;
   }
   .auth-page::before {
     content: ''; position: absolute; inset: 0;
-    background-image:
-      radial-gradient(circle at 20% 50%, rgba(191,19,25,0.12) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(29,102,176,0.18) 0%, transparent 50%);
+    background: rgba(8,15,62,0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   .auth-wrap { max-width: 460px; width: 100%; position: relative; z-index: 1; }
   .auth-back { display: inline-flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 24px; transition: color 0.15s; }

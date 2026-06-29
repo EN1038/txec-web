@@ -220,45 +220,29 @@
         </div>
         <div class="contact-form-card">
           <h3>ส่งข้อความหาเรา</h3>
-          <p>กรอกแบบฟอร์มด้านล่าง ทีมงานจะติดต่อกลับโดยเร็ว</p>
-          <form id="contactForm" onsubmit="submitForm(event)" novalidate>
-            <div class="form-row">
-              <div class="form-group"><label>ชื่อ <span style="color:var(--red)">*</span></label><input id="cf_firstname"
-                  type="text" required placeholder="ระบุชื่อ"></div>
-              <div class="form-group"><label>นามสกุล <span style="color:var(--red)">*</span></label><input
-                  id="cf_lastname" type="text" required placeholder="ระบุนามสกุล"></div>
+          @if(isset($contactForm) && $contactForm->customFields->count() > 0)
+            <p>กรอกแบบฟอร์มด้านล่าง ทีมงานจะติดต่อกลับโดยเร็ว</p>
+            <form id="contactForm" onsubmit="submitForm(event)" novalidate>
+              <x-dynamic-fields :form="$contactForm" :oldValues="old('custom_fields', [])" variant="contact" />
+
+              <div id="cf_error"
+                style="display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:13px;color:#991B1B;margin-bottom:16px;">
+              </div>
+              <button type="submit" class="btn-submit" id="cf_btn">
+                ส่งข้อความหาเรา
+              </button>
+            </form>
+            <div class="form-success" id="formSuccess">
+              <div class="check">✅</div>
+              <h4>ส่งข้อความเรียบร้อยแล้ว</h4>
+              <p>ขอบคุณที่ติดต่อ TXEC ทีมงานได้รับข้อมูลของท่านแล้ว<br>และจะรีบติดต่อกลับหาท่านโดยเร็วที่สุด</p>
+              <button class="btn-reset" onclick="resetForm()">ส่งข้อความใหม่</button>
             </div>
-            <div class="form-group"><label>Email <span style="color:var(--red)">*</span></label><input id="cf_email"
-                type="email" required placeholder="email@organization.com"></div>
-            <div class="form-group"><label>เบอร์โทรศัพท์</label><input id="cf_phone" type="tel"
-                placeholder="08x-xxx-xxxx"></div>
-            <div class="form-group"><label>องค์กร</label><input id="cf_company" type="text"
-                placeholder="ชื่อหน่วยงานหรือบริษัท"></div>
-            <div class="form-group">
-              <label>หัวข้อที่ต้องการสอบถาม</label>
-              <select id="cf_topic">
-                <option value="">เลือกหัวข้อ</option>
-                <option>สมัครสมาชิก / แพ็คเกจ (Membership)</option>
-                <option>บริการ Enterprise / Solution</option>
-                <option>แจ้งปัญหาการใช้งาน / Support</option>
-                <option>อื่นๆ (Others)</option>
-              </select>
-            </div>
-            <div class="form-group"><label>ข้อความ</label><textarea id="cf_message" rows="4"
-                placeholder="ระบุรายละเอียดที่ท่านต้องการสอบถาม..."></textarea></div>
-            <div id="cf_error"
-              style="display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:13px;color:#991B1B;margin-bottom:16px;">
-            </div>
-            <button type="submit" class="btn-submit" id="cf_btn">
-              ส่งข้อความหาเรา
-            </button>
-          </form>
-          <div class="form-success" id="formSuccess">
-            <div class="check">✅</div>
-            <h4>ส่งข้อความเรียบร้อยแล้ว</h4>
-            <p>ขอบคุณที่ติดต่อ TXEC ทีมงานได้รับข้อมูลของท่านแล้ว<br>และจะรีบติดต่อกลับหาท่านโดยเร็วที่สุด</p>
-            <button class="btn-reset" onclick="resetForm()">ส่งข้อความใหม่</button>
-          </div>
+          @else
+            <p style="margin-top:16px;padding:12px 14px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;">
+              ฟอร์มติดต่อยังไม่พร้อมให้ใช้งาน กรุณาตั้งค่าแบบฟอร์ม Contact Us ใน CMS ก่อน
+            </p>
+          @endif
         </div>
       </div>
     </div>
@@ -267,36 +251,15 @@
 
 @section('scripts')
   <script>
-    /* ── Contact Form → Google Sheets + HubSpot (same backend as registration form) ── */
-    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwtlNwXPC5jdnVcbtyAeiHv5xZZy2EbRvweirNQUk9jXonFHuXQRbLYJdSllRZ8fciw3w/exec';
-    var HS_PORTAL_ID = '243396439';
-    var HS_FORM_GUID = '3681501f-2bf0-45af-a976-b36edf3a8d18';
-    var HS_API_URL = 'https://api.hsforms.com/submissions/v3/integration/submit/' + HS_PORTAL_ID + '/' + HS_FORM_GUID;
-
-    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwtlNwXPC5jdnVcbtyAeiHv5xZZy2EbRvweirNQUk9jXonFHuXQRbLYJdSllRZ8fciw3w/exec';
-
     function submitForm(e) {
       e.preventDefault();
-      var firstname = document.getElementById('cf_firstname').value.trim();
-      var lastname = document.getElementById('cf_lastname').value.trim();
-      var email = document.getElementById('cf_email').value.trim();
-      var phone = document.getElementById('cf_phone').value.trim();
-      var company = document.getElementById('cf_company').value.trim();
-      var topic = document.getElementById('cf_topic').value;
-      var message = document.getElementById('cf_message').value.trim();
+      var form = document.getElementById('contactForm');
+      if (!form) return;
+
       var errEl = document.getElementById('cf_error');
       var btn = document.getElementById('cf_btn');
-
-      // Simple Email Validation
-      var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!firstname || !lastname || !email) {
-        errEl.textContent = '⚠️ กรุณากรอกชื่อ นามสกุล และอีเมลให้ครบถ้วน';
-        errEl.style.display = 'block';
-        return;
-      }
-      if (!emailRegex.test(email)) {
-        errEl.textContent = '⚠️ รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
-        errEl.style.display = 'block';
+      if (!form.checkValidity()) {
+        form.reportValidity();
         return;
       }
 
@@ -304,31 +267,26 @@
       btn.disabled = true;
       btn.innerHTML = '⏳ กำลังส่งข้อมูล...';
 
-      var data = {
-        source: 'contact_form',
-        contact_name: firstname + ' ' + lastname,
-        email: email,
-        phone: phone || '-',
-        org_name: company || '-',
-        topic: topic || 'General Inquiry',
-        notes: message || '-'
-      };
-
-      fetch(APPS_SCRIPT_URL, {
+      var formData = new FormData(form);
+      
+      fetch('{{ route("txec.contact.submit", ["locale" => app()->getLocale() ?? "th"]) }}', {
         method: 'POST',
-        mode: 'no-cors',
-        cache: 'no-cache',
-        body: JSON.stringify(data)
-      }).then(() => {
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: formData
+      }).then(res => res.json()).then(data => {
+        if (!data.success) {
+          throw new Error(data.message || 'ส่งข้อมูลไม่สำเร็จ');
+        }
         document.getElementById('contactForm').style.display = 'none';
         var s = document.getElementById('formSuccess');
         s.style.display = 'block';
         s.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }).catch(function (error) {
-        console.error('Error:', error);
         btn.disabled = false;
         btn.innerHTML = 'ส่งข้อความหาเรา →';
-        errEl.textContent = '⚠️ เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
+        errEl.textContent = '⚠️ ' + (error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
         errEl.style.display = 'block';
       });
     }

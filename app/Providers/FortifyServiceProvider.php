@@ -13,6 +13,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -29,6 +32,25 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where('email', $request->email)->first();
+
+            if ($user && Hash::check($request->password, $user->password)) {
+                if (in_array($user->role, ['admin', 'superadmin'])) {
+                    throw ValidationException::withMessages([
+                        Fortify::username() => __('บัญชีผู้ดูแลระบบไม่สามารถเข้าสู่ระบบผ่านหน้านี้ได้'),
+                    ]);
+                }
+
+                if ($user->status !== 'active') {
+                    throw ValidationException::withMessages([
+                        Fortify::username() => __('บัญชีผู้ใช้งานนี้ถูกระงับการใช้งาน หรือยังไม่เปิดใช้งาน'),
+                    ]);
+                }
+                return $user;
+            }
+        });
+
         Fortify::createUsersUsing(CreateNewUser::class);
 
         Fortify::registerView(function () {

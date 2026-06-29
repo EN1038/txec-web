@@ -31,7 +31,7 @@
   <div class="stat-card">
     <div class="stat-label">
       <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-      บล็อกทั้งหมด
+      กิจกรรมทั้งหมด
     </div>
     <div class="stat-value">{{ $blogCount }}</div>
     <div class="stat-change neutral">
@@ -121,7 +121,7 @@
           </a>
           <a href="{{ route('custom.admin.blog.create') }}" class="quick-btn">
             <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-            + บล็อกใหม่
+            + กิจกรรมใหม่
           </a>
           <a href="{{ route('custom.admin.articles.index') }}" class="quick-btn red">
             <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
@@ -129,7 +129,7 @@
           </a>
           <a href="{{ route('custom.admin.blog.index') }}" class="quick-btn red">
             <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-            จัดการบล็อก
+            จัดการกิจกรรม
           </a>
         </div>
       </div>
@@ -140,7 +140,7 @@
       <div class="card-header">
         <div class="card-title">
           <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-          บล็อกล่าสุด
+          กิจกรรมล่าสุด
         </div>
         <a href="{{ route('custom.admin.blog.index') }}" class="btn btn-sm btn-secondary">ดูทั้งหมด</a>
       </div>
@@ -156,7 +156,7 @@
               <span class="badge badge-{{ $blog->status }}">{{ $blog->status === 'published' ? 'เผยแพร่' : 'ฉบับร่าง' }}</span>
             </div>
           @empty
-            <p style="color:var(--text-sub);font-size:13px;text-align:center;padding:20px">ยังไม่มีบล็อก</p>
+            <p style="color:var(--text-sub);font-size:13px;text-align:center;padding:20px">ยังไม่มีกิจกรรม</p>
           @endforelse
         </div>
       </div>

@@ -462,14 +462,9 @@ tbody tr:hover { background: var(--bg-main); }
 .td-title { font-weight: 600; }
 .td-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
 
-/* Row Actions (Hover to show) */
+/* Row Actions (Always visible) */
 .row-actions {
   display: flex; gap: 4px; justify-content: flex-end;
-  opacity: 0; visibility: hidden;
-  transition: opacity 0.2s, visibility 0.2s;
-}
-tbody tr:hover .row-actions {
-  opacity: 1; visibility: visible;
 }
 .action-icon-btn {
   display: flex; align-items: center; justify-content: center;
@@ -549,7 +544,7 @@ tbody tr:hover .row-actions {
   display: flex; align-items: center; gap: 8px;
   background: var(--bg-main);
   border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 12px; flex: 1; min-width: 200px;
+  padding: 9px 12px; flex: 1; min-width: 200px;
   max-width: 320px; transition: border-color 0.2s;
 }
 .search-box:focus-within { border-color: var(--blue-500); }

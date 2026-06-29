@@ -18,6 +18,7 @@ class Member extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'email_verified_at',
         'password',
         'firstname',
         'lastname',
@@ -39,6 +40,7 @@ class Member extends Authenticatable
         'role',
         'last_login_at',
         'last_login_ip',
+        'custom_fields',
     ];
 
     protected $hidden = [
@@ -53,5 +55,17 @@ class Member extends Authenticatable
         'pdpa_consent' => 'boolean',
         'pdpa_consented_at' => 'datetime',
         'last_login_at' => 'datetime',
+        'custom_fields' => 'array',
     ];
+
+    /**
+     * Prepare a date for array / JSON serialization.
+     *
+     * @param  \DateTimeInterface  $date
+     * @return string
+     */
+    protected function serializeDate(\DateTimeInterface $date)
+    {
+        return $date->format('Y-m-d H:i:s');
+    }
 }

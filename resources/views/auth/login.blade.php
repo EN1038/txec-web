@@ -109,7 +109,7 @@
   .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e8eaf0; }
   /* Footer link */
   .auth-footer-link { text-align: center; font-size: 14px; color: var(--text-muted); }
-  .auth-footer-link a { font-weight: 700; color: var(--red); text-decoration: none; }
+  .auth-footer-link a { font-weight: 700; color: var(--blue); text-decoration: none; }
   .auth-footer-link a:hover { color: var(--navy); }
   /* Error alert */
   .auth-alert {
@@ -164,85 +164,201 @@
 
     <!-- Right: Login Card -->
     <div class="auth-card">
-      <div class="auth-card-header">
-        <div class="auth-card-eyebrow">Member Portal</div>
-        <h2>เข้าสู่ระบบ</h2>
-        <p class="auth-card-sub">กรอกอีเมลและรหัสผ่านของคุณเพื่อดำเนินการต่อ</p>
+      <div id="loginSection">
+        <div class="auth-card-header">
+          <div class="auth-card-eyebrow">Member Portal</div>
+          <h2>เข้าสู่ระบบ</h2>
+          <p class="auth-card-sub">กรอกอีเมลและรหัสผ่านของคุณเพื่อดำเนินการต่อ</p>
+        </div>
+
+        {{-- Session Status Toast --}}
+        @if (session('status'))
+          <script>
+              document.addEventListener('DOMContentLoaded', function() {
+                  Swal.fire({
+                      toast: true,
+                      position: 'top-end',
+                      icon: 'success',
+                      title: '{{ session('status') }}',
+                      showConfirmButton: false,
+                      timer: 5000,
+                      timerProgressBar: true,
+                      customClass: { popup: 'swal2-toast-modern' }
+                  });
+              });
+          </script>
+        @endif
+
+        {{-- Validation Error Toast --}}
+        @if ($errors->any())
+          <script>
+              document.addEventListener('DOMContentLoaded', function() {
+                  Swal.fire({
+                      toast: true,
+                      position: 'top-end',
+                      icon: 'error',
+                      title: 'เข้าสู่ระบบไม่สำเร็จ',
+                      text: '{{ $errors->first() }}',
+                      showConfirmButton: false,
+                      timer: 5000,
+                      timerProgressBar: true,
+                      customClass: { popup: 'swal2-toast-modern' }
+                  });
+              });
+          </script>
+        @endif
+
+        <form class="auth-form" method="POST" action="{{ route('login') }}" id="loginForm">
+          @csrf
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label" for="email">อีเมล <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input type="email" id="email" name="email" class="form-input {{ $errors->has('email') ? 'is-invalid' : '' }}"
+                placeholder="email@company.com" value="{{ old('email') }}" autocomplete="email" required>
+            </div>
+            @error('email')
+              <span class="form-error">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                {{ $message }}
+              </span>
+            @enderror
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label" for="password">รหัสผ่าน <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="password" name="password" class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
+                placeholder="รหัสผ่าน" autocomplete="current-password" required>
+              <span class="input-icon-right" onclick="togglePassword('password', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+            </div>
+            @error('password')
+              <span class="form-error">{{ $message }}</span>
+            @enderror
+          </div>
+
+          <!-- Remember + Forgot -->
+          <div class="auth-options">
+            <label class="auth-checkbox">
+              <input type="checkbox" name="remember"> จดจำฉัน
+            </label>
+            <a href="javascript:void(0)" onclick="showForgotPasswordForm()" class="auth-forgot">ลืมรหัสผ่าน?</a>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="auth-btn" id="submitBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            เข้าสู่ระบบ
+          </button>
+
+          <div class="auth-divider">หรือ</div>
+
+          <p class="auth-footer-link">
+            ยังไม่มีบัญชี? <a href="{{ route('txec.register', app()->getLocale()) }}">สมัครสมาชิกฟรี</a>
+          </p>
+        </form>
       </div>
 
-      {{-- Session Error --}}
-      @if (session('status'))
-        <div class="auth-alert" style="background:rgba(5,150,105,0.08);border-color:rgba(5,150,105,0.2);color:#065f46;margin-bottom:20px;">
-          {{ session('status') }}
+      <!-- Forgot Password Section -->
+      <div id="forgotSection" style="display:none;">
+        <div class="auth-card-header">
+          <div class="auth-card-eyebrow">Password Reset</div>
+          <h2>ลืมรหัสผ่าน</h2>
+          <p class="auth-card-sub">กรอกอีเมลของคุณเพื่อรับรหัส OTP สำหรับตั้งรหัสผ่านใหม่</p>
         </div>
-      @endif
-
-      @if ($errors->any())
-        <div class="auth-alert" style="margin-bottom:20px;">
-          <strong>เข้าสู่ระบบไม่สำเร็จ:</strong><br>
-          {{ $errors->first() }}
-        </div>
-      @endif
-
-      <form class="auth-form" method="POST" action="{{ route('login') }}" id="loginForm">
-        @csrf
-
-        <!-- Email -->
-        <div class="form-group">
-          <label class="form-label" for="email">อีเมล <span>*</span></label>
-          <div class="form-input-wrap">
-            <span class="input-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </span>
-            <input type="email" id="email" name="email" class="form-input {{ $errors->has('email') ? 'is-invalid' : '' }}"
-              placeholder="email@company.com" value="{{ old('email') }}" autocomplete="email" required>
+        
+        <form class="auth-form" id="forgotPasswordForm" onsubmit="sendOtp(event)">
+          <div class="form-group">
+            <label class="form-label" for="reset_email">อีเมล <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input type="email" id="reset_email" class="form-input" placeholder="email@company.com" required>
+            </div>
           </div>
-          @error('email')
-            <span class="form-error">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-              {{ $message }}
-            </span>
-          @enderror
-        </div>
+          
+          <button type="submit" class="auth-btn" id="sendOtpBtn">รับรหัส OTP</button>
+          
+          <p class="auth-footer-link" style="margin-top:10px;">
+            <a href="javascript:void(0)" onclick="showLoginForm()">&larr; กลับไปหน้าเข้าสู่ระบบ</a>
+          </p>
+        </form>
+      </div>
 
-        <!-- Password -->
-        <div class="form-group">
-          <label class="form-label" for="password">รหัสผ่าน <span>*</span></label>
-          <div class="form-input-wrap">
-            <span class="input-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <input type="password" id="password" name="password" class="form-input {{ $errors->has('password') ? 'is-invalid' : '' }}"
-              placeholder="รหัสผ่าน" autocomplete="current-password" required>
-            <span class="input-icon-right" onclick="togglePassword('password', this)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            </span>
+      <!-- Reset Password Section -->
+      <div id="resetSection" style="display:none;">
+        <div class="auth-card-header">
+          <div class="auth-card-eyebrow">Password Reset</div>
+          <h2>ตั้งรหัสผ่านใหม่</h2>
+          <p class="auth-card-sub">กรอกรหัส OTP ที่ได้รับทางอีเมล และตั้งรหัสผ่านใหม่</p>
+          
+          <div id="resetRefDisplay" style="color:#4B5563;font-size:15px;font-weight:600;margin-top:8px;margin-bottom:8px;display:none;">
+            Ref: <span id="resetRefCode"></span>
           </div>
-          @error('password')
-            <span class="form-error">{{ $message }}</span>
-          @enderror
+          <div id="resetTimerDisplay" style="color:#F59E0B;font-size:15px;font-weight:600;margin-bottom:16px;display:none;">
+            รหัสจะหมดอายุใน <span id="resetCountdown">05:00</span>
+          </div>
         </div>
+        
+        <form class="auth-form" id="resetPasswordForm" onsubmit="resetPassword(event)">
+          <div class="form-group">
+            <label class="form-label" for="reset_otp">รหัส OTP (6 หลัก) <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="text" id="reset_otp" class="form-input" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required style="letter-spacing:4px; font-weight:bold; text-align:center; padding-left:16px !important;">
+            </div>
+          </div>
 
-        <!-- Remember + Forgot -->
-        <div class="auth-options">
-          <label class="auth-checkbox">
-            <input type="checkbox" name="remember"> จดจำฉัน
-          </label>
-          <a href="{{ route('password.request') }}" class="auth-forgot">ลืมรหัสผ่าน?</a>
-        </div>
+          <div class="form-group">
+            <label class="form-label" for="new_password">รหัสผ่านใหม่ <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="new_password" class="form-input" placeholder="อย่างน้อย 8 ตัวอักษร" required minlength="8">
+              <span class="input-icon-right" onclick="togglePassword('new_password', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+            </div>
+          </div>
 
-        <!-- Submit -->
-        <button type="submit" class="auth-btn" id="submitBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          เข้าสู่ระบบ
-        </button>
-
-        <div class="auth-divider">หรือ</div>
-
-        <p class="auth-footer-link">
-          ยังไม่มีบัญชี? <a href="{{ route('txec.register') }}">สมัครสมาชิกฟรี</a>
-        </p>
-      </form>
+          <div class="form-group">
+            <label class="form-label" for="new_password_confirmation">ยืนยันรหัสผ่านใหม่ <span>*</span></label>
+            <div class="form-input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="new_password_confirmation" class="form-input" placeholder="กรอกรหัสผ่านอีกครั้ง" required minlength="8">
+              <span class="input-icon-right" onclick="togglePassword('new_password_confirmation', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+            </div>
+          </div>
+          
+          <button type="submit" class="auth-btn" id="resetBtn">รีเซ็ตรหัสผ่าน</button>
+          
+          <div id="resendResetOtpContainer" style="font-size:13px;color:#6B7280;display:none;text-align:center;margin-top:16px;">
+            ไม่ได้รับอีเมล? <button type="button" id="btnResendResetOtp" onclick="sendOtp(event)" style="background:none;border:none;color:var(--blue);font-weight:600;cursor:pointer;padding:0;text-decoration:underline;">ส่งรหัสใหม่</button>
+          </div>
+          
+          <p class="auth-footer-link" style="margin-top:10px;">
+            <a href="javascript:void(0)" onclick="showLoginForm()">&larr; กลับไปหน้าเข้าสู่ระบบ</a>
+          </p>
+        </form>
+      </div>
     </div>
 
   </div>
@@ -265,6 +381,177 @@ document.getElementById('loginForm').addEventListener('submit', function() {
   btn.disabled = true;
   btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> กำลังเข้าสู่ระบบ...';
 });
+
+function showForgotPasswordForm() {
+  document.getElementById('loginSection').style.display = 'none';
+  document.getElementById('forgotSection').style.display = 'block';
+  document.getElementById('resetSection').style.display = 'none';
+}
+
+function showLoginForm() {
+  document.getElementById('loginSection').style.display = 'block';
+  document.getElementById('forgotSection').style.display = 'none';
+  document.getElementById('resetSection').style.display = 'none';
+  if(typeof resetOtpCountdownInterval !== 'undefined') clearInterval(resetOtpCountdownInterval);
+}
+
+var resetOtpCountdownInterval;
+function startResetOtpTimer(durationSeconds) {
+  clearInterval(resetOtpCountdownInterval);
+  var timerDisplay = document.getElementById('resetTimerDisplay');
+  var countdownEl = document.getElementById('resetCountdown');
+  var resendContainer = document.getElementById('resendResetOtpContainer');
+  
+  timerDisplay.style.display = 'block';
+  if (resendContainer) resendContainer.style.display = 'none';
+  
+  var timer = durationSeconds, minutes, seconds;
+  resetOtpCountdownInterval = setInterval(function () {
+      minutes = parseInt(timer / 60, 10);
+      seconds = parseInt(timer % 60, 10);
+
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+      seconds = seconds < 10 ? "0" + seconds : seconds;
+
+      countdownEl.textContent = minutes + ":" + seconds;
+
+      if (--timer < 0) {
+          clearInterval(resetOtpCountdownInterval);
+          countdownEl.textContent = "00:00";
+          timerDisplay.style.color = '#EF4444';
+          if (resendContainer) resendContainer.style.display = 'block';
+      } else {
+          timerDisplay.style.color = '#F59E0B';
+      }
+  }, 1000);
+}
+
+async function sendOtp(e) {
+  e.preventDefault();
+  const btn = document.getElementById('sendOtpBtn');
+  const email = document.getElementById('reset_email').value;
+  
+  if(!email) return;
+
+  btn.disabled = true;
+  btn.innerHTML = 'กำลังส่ง OTP...';
+
+  try {
+    const res = await fetch('{{ route("txec.password.send-otp", app()->getLocale()) }}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+      },
+      body: JSON.stringify({ email: email })
+    });
+    
+    const data = await res.json();
+    
+    if(res.ok && data.success) {
+      Swal.fire({
+        icon: 'success',
+        title: 'ส่ง OTP สำเร็จ',
+        text: data.message,
+        confirmButtonColor: '#1d66b0'
+      });
+      document.getElementById('forgotSection').style.display = 'none';
+      document.getElementById('resetSection').style.display = 'block';
+      
+      if (data.ref) {
+          document.getElementById('resetRefCode').textContent = data.ref;
+          document.getElementById('resetRefDisplay').style.display = 'block';
+      }
+      startResetOtpTimer(300);
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: data.message || 'ไม่พบอีเมลในระบบ',
+        confirmButtonColor: '#bf1319'
+      });
+    }
+  } catch (err) {
+    Swal.fire({
+      icon: 'error',
+      title: 'ข้อผิดพลาดระบบ',
+      text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้',
+      confirmButtonColor: '#bf1319'
+    });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'รับรหัส OTP';
+  }
+}
+
+async function resetPassword(e) {
+  e.preventDefault();
+  const btn = document.getElementById('resetBtn');
+  const email = document.getElementById('reset_email').value;
+  const otp = document.getElementById('reset_otp').value;
+  const password = document.getElementById('new_password').value;
+  const password_confirmation = document.getElementById('new_password_confirmation').value;
+
+  if(password !== password_confirmation) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'ข้อมูลไม่ถูกต้อง',
+      text: 'รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน',
+      confirmButtonColor: '#bf1319'
+    });
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = 'กำลังรีเซ็ต...';
+
+  try {
+    const res = await fetch('{{ route("txec.password.reset-otp", app()->getLocale()) }}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+      },
+      body: JSON.stringify({ email, otp, password, password_confirmation })
+    });
+    
+    const data = await res.json();
+    
+    if(res.ok && data.success) {
+      Swal.fire({
+        icon: 'success',
+        title: 'รีเซ็ตรหัสผ่านสำเร็จ!',
+        text: data.message,
+        confirmButtonColor: '#1d66b0'
+      }).then(() => {
+        // Go back to login form
+        showLoginForm();
+        document.getElementById('email').value = email;
+        document.getElementById('password').value = '';
+        document.getElementById('reset_otp').value = '';
+        document.getElementById('new_password').value = '';
+        document.getElementById('new_password_confirmation').value = '';
+      });
+    } else {
+      Swal.fire({
+        icon: 'error',
+        title: 'เกิดข้อผิดพลาด',
+        text: data.message || 'รหัส OTP ไม่ถูกต้อง',
+        confirmButtonColor: '#bf1319'
+      });
+    }
+  } catch (err) {
+    Swal.fire({
+      icon: 'error',
+      title: 'ข้อผิดพลาดระบบ',
+      text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้',
+      confirmButtonColor: '#bf1319'
+    });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'รีเซ็ตรหัสผ่าน';
+  }
+}
 </script>
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 @endsection

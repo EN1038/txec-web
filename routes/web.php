@@ -3,25 +3,50 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TxecController;
 
-Route::get('/', [TxecController::class, 'index'])->name('txec.index');
-Route::get('/about', [TxecController::class, 'about'])->name('txec.about');
-Route::get('/services', [TxecController::class, 'services'])->name('txec.services');
-Route::get('/packages', [TxecController::class, 'packages'])->name('txec.packages');
-Route::get('/blog', [TxecController::class, 'blog'])->name('txec.blog');
-Route::get('/blog/{id}', [TxecController::class, 'blogDetail'])->name('txec.blog.detail');
+// Redirects for root paths to default locale (th)
+Route::get('/', function () { return redirect('/th'); });
+Route::get('/register', function () { return redirect('/th/register'); });
+Route::get('/about', function () { return redirect('/th/about'); });
+Route::get('/services', function () { return redirect('/th/services'); });
+Route::get('/packages', function () { return redirect('/th/packages'); });
+Route::get('/activity', function () { return redirect('/th/activity'); });
+Route::get('/blog', function () { return redirect('/th/activity'); });
+Route::get('/articles', function () { return redirect('/th/articles'); });
 
-Route::get('/articles', [TxecController::class, 'articles'])->name('txec.articles');
-Route::get('/articles/{id}', [TxecController::class, 'articleDetail'])
-    ->name('txec.article.detail')
-    ->middleware('member');
+// Locale-prefixed routes
+Route::prefix('{locale}')->middleware('set.locale')->where(['locale' => 'th|en'])->group(function () {
+    Route::get('/', [TxecController::class, 'index'])->name('txec.index');
+    Route::get('/about', [TxecController::class, 'about'])->name('txec.about');
+    Route::get('/services', [TxecController::class, 'services'])->name('txec.services');
+    Route::get('/packages', [TxecController::class, 'packages'])->name('txec.packages');
+    Route::get('/activity', [TxecController::class, 'blog'])->name('txec.blog');
+    Route::get('/activity/{id}', [TxecController::class, 'blogDetail'])->name('txec.blog.detail');
+    Route::get('/download-resource', [TxecController::class, 'downloadResource'])->name('txec.download');
 
-Route::get('/register', [TxecController::class, 'register'])->name('txec.register');
-Route::post('/register', [TxecController::class, 'submitRegister'])->name('txec.register.submit');
+    Route::get('/articles', [TxecController::class, 'articles'])->name('txec.articles');
+    Route::get('/articles/{id}', [TxecController::class, 'articleDetail'])->name('txec.article.detail');
+    
+    Route::get('/news', [TxecController::class, 'news'])->name('txec.news');
+    Route::get('/news/{id}', [TxecController::class, 'newsDetail'])->name('txec.news.detail');
 
-Route::post('/contact/submit', [TxecController::class, 'submitContact'])->name('txec.contact.submit');
+    Route::get('/register', [TxecController::class, 'register'])->name('txec.register');
+    Route::post('/register', [TxecController::class, 'submitRegister'])->name('txec.register.submit');
+    Route::post('/register/verify-otp', [TxecController::class, 'verifyOtp'])->name('txec.register.verify-otp');
+    Route::post('/register/resend-otp', [TxecController::class, 'resendOtp'])->name('txec.register.resend-otp');
+
+    Route::post('/password/send-otp', [TxecController::class, 'sendResetOtp'])->name('txec.password.send-otp');
+    Route::post('/password/reset-otp', [TxecController::class, 'resetPasswordWithOtp'])->name('txec.password.reset-otp');
+
+    Route::post('/contact/submit', [TxecController::class, 'submitContact'])->name('txec.contact.submit');
+    Route::post('/comment/submit/{type}/{id}', [TxecController::class, 'submitComment'])->name('txec.comment.submit');
+    
+    // Dynamic Pages
+    Route::post('/{slug}/submit', [TxecController::class, 'submitPageForm'])->name('txec.page.submit');
+    Route::get('/{slug}', [TxecController::class, 'showPage'])->name('txec.page');
+});
 
 // Member Profile (auth protected)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'set.locale'])->group(function () {
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [\App\Http\Controllers\ProfileController::class, 'changePassword'])->name('profile.password');
@@ -47,14 +72,28 @@ Route::get('/force-login', function () {
 // ══════════════════════════════════════════════
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ArticleAdminController;
-use App\Http\Controllers\Admin\BlogAdminController;
+use App\Http\Controllers\Admin\ActivityAdminController;
+use App\Http\Controllers\Admin\NewsAdminController;
 use App\Http\Controllers\Admin\TagAdminController;
 use App\Http\Controllers\Admin\CategoryAdminController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\MemberAdminController;
+use App\Http\Controllers\Admin\FormAdminController;
+use App\Http\Controllers\Admin\CustomFieldAdminController;
 
-Route::prefix('myadmin')->name('custom.admin.')->middleware(['auth'])->group(function () {
+Route::prefix('myadmin')->name('custom.admin.')->group(function () {
+    // Admin Authentication Routes
+    Route::get('/login', [\App\Http\Controllers\Admin\AdminLoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [\App\Http\Controllers\Admin\AdminLoginController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [\App\Http\Controllers\Admin\AdminLoginController::class, 'logout'])->name('logout');
+});
 
+Route::prefix('myadmin')->name('custom.admin.')->middleware(['auth', 'admin'])->group(function () {
     // Dashboard
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    // Activity Logs
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 
     // Theme toggle (AJAX)
     Route::post('/theme', [AdminController::class, 'themeToggle'])->name('theme');
@@ -78,14 +117,25 @@ Route::prefix('myadmin')->name('custom.admin.')->middleware(['auth'])->group(fun
         Route::delete('/{article}',       [ArticleAdminController::class, 'destroy'])->name('destroy');
     });
 
-    // Blog CRUD
-    Route::prefix('blog')->name('blog.')->group(function () {
-        Route::get('/',                   [BlogAdminController::class, 'index'])->name('index');
-        Route::get('/create',             [BlogAdminController::class, 'create'])->name('create');
-        Route::post('/',                  [BlogAdminController::class, 'store'])->name('store');
-        Route::get('/{blogPost}/edit',    [BlogAdminController::class, 'edit'])->name('edit');
-        Route::put('/{blogPost}',         [BlogAdminController::class, 'update'])->name('update');
-        Route::delete('/{blogPost}',      [BlogAdminController::class, 'destroy'])->name('destroy');
+    // News CRUD
+    Route::prefix('news')->name('news.')->group(function () {
+        Route::get('/',                   [NewsAdminController::class, 'index'])->name('index');
+        Route::get('/create',             [NewsAdminController::class, 'create'])->name('create');
+        Route::post('/',                  [NewsAdminController::class, 'store'])->name('store');
+        Route::get('/{news}/edit',        [NewsAdminController::class, 'edit'])->name('edit');
+        Route::put('/{news}',             [NewsAdminController::class, 'update'])->name('update');
+        Route::delete('/{news}',          [NewsAdminController::class, 'destroy'])->name('destroy');
+    });
+
+    // Activity CRUD
+    Route::prefix('activity')->name('blog.')->group(function () {
+        Route::get('/',                   [ActivityAdminController::class, 'index'])->name('index');
+        Route::get('/create',             [ActivityAdminController::class, 'create'])->name('create');
+        Route::post('/',                  [ActivityAdminController::class, 'store'])->name('store');
+        Route::post('/{blogPost}/toggle-featured', [ActivityAdminController::class, 'toggleFeatured'])->name('toggle-featured');
+        Route::get('/{blogPost}/edit',    [ActivityAdminController::class, 'edit'])->name('edit');
+        Route::put('/{blogPost}',         [ActivityAdminController::class, 'update'])->name('update');
+        Route::delete('/{blogPost}',      [ActivityAdminController::class, 'destroy'])->name('destroy');
     });
 
     // Tags
@@ -93,4 +143,32 @@ Route::prefix('myadmin')->name('custom.admin.')->middleware(['auth'])->group(fun
 
     // Categories
     Route::resource('categories', CategoryAdminController::class)->except(['create', 'show', 'edit']);
+
+    // Authors
+    Route::resource('authors', App\Http\Controllers\Admin\AuthorAdminController::class)->except(['show']);
+
+    // Members
+    Route::prefix('members')->name('members.')->group(function () {
+        Route::get('/history', [MemberAdminController::class, 'history'])->name('history');
+    });
+    Route::resource('members', MemberAdminController::class)->except(['show']);
+
+    // Packages
+    Route::resource('packages', App\Http\Controllers\Admin\PackageAdminController::class)->except(['show']);
+
+    // Forms & Custom Fields
+    Route::get('forms/{form}/builder', [FormAdminController::class, 'builder'])->name('forms.builder');
+    Route::resource('forms', FormAdminController::class)->except(['create', 'show', 'edit']);
+    
+    // Pages
+    Route::resource('pages', App\Http\Controllers\Admin\PageAdminController::class)->except(['show']);
+    
+    // Menus
+    Route::get('menus/{menu}/builder', [App\Http\Controllers\Admin\MenuAdminController::class, 'builder'])->name('menus.builder');
+    Route::post('menus/{menu}/update-items', [App\Http\Controllers\Admin\MenuAdminController::class, 'updateItems'])->name('menus.update_items');
+    Route::resource('menus', App\Http\Controllers\Admin\MenuAdminController::class)->except(['create', 'show', 'edit']);
+    
+    // Form Submissions
+    Route::resource('form_submissions', App\Http\Controllers\Admin\FormSubmissionAdminController::class)->only(['index', 'show', 'destroy']);
+    Route::resource('forms.custom-fields', CustomFieldAdminController::class)->only(['store', 'update', 'destroy']);
 });

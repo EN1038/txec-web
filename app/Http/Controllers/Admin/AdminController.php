@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
-use App\Models\BlogPost;
+
 use App\Models\Member;
 use App\Models\Lead;
 
@@ -13,14 +13,14 @@ class AdminController extends Controller
     public function dashboard()
     {
         return view('admin.dashboard', [
-            'articleCount'      => Article::count(),
-            'publishedArticles' => Article::where('status', 'published')->count(),
-            'blogCount'         => BlogPost::count(),
-            'publishedBlogs'    => BlogPost::where('status', 'published')->count(),
+            'articleCount'      => Article::whereIn('content_type', ['article', 'news'])->count(),
+            'publishedArticles' => Article::whereIn('content_type', ['article', 'news'])->where('status', 'published')->count(),
+            'blogCount'         => Article::whereIn('content_type', ['activity', 'blog'])->count(),
+            'publishedBlogs'    => Article::whereIn('content_type', ['activity', 'blog'])->where('status', 'published')->count(),
             'memberCount'       => Member::count(),
             'leadCount'         => Lead::count(),
-            'recentArticles'    => Article::latest()->take(5)->get(),
-            'recentBlogs'       => BlogPost::latest()->take(5)->get(),
+            'recentArticles'    => Article::whereIn('content_type', ['article', 'news'])->latest()->take(5)->get(),
+            'recentBlogs'       => Article::whereIn('content_type', ['activity', 'blog'])->latest()->take(5)->get(),
         ]);
     }
 

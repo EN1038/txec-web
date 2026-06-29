@@ -12,8 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'member' => \App\Http\Middleware\CheckMembership::class,
+            'member'     => \App\Http\Middleware\CheckMembership::class,
+            'set.locale' => \App\Http\Middleware\SetLocale::class,
+            'admin'      => \App\Http\Middleware\AdminMiddleware::class,
         ]);
+
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ($request->is('myadmin*') || $request->segment(1) === 'myadmin') {
+                return route('custom.admin.login');
+            }
+            return route('login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

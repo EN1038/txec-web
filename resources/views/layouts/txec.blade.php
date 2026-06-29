@@ -1,15 +1,31 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'TXEC — Thailand Threat eXchange and Enhanced Cybersecurity')</title>
     @yield('seo')
+    @php
+        $currentRoute = Route::currentRouteName();
+        $routeParams = Route::current() ? Route::current()->parameters() : [];
+        if($currentRoute) {
+            $thUrl = route($currentRoute, array_merge($routeParams, ['locale' => 'th']));
+            $enUrl = route($currentRoute, array_merge($routeParams, ['locale' => 'en']));
+        } else {
+            $thUrl = url('/th');
+            $enUrl = url('/en');
+        }
+    @endphp
+    <link rel="alternate" hreflang="th" href="{{ $thUrl }}" />
+    <link rel="alternate" hreflang="en" href="{{ $enUrl }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ $thUrl }}" />
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/txec-styles.css') }}?v=1.1">
     <link rel="stylesheet" href="{{ asset('css/txec/components.css') }}?v=1.1">
     @yield('styles')
+    <!-- HubSpot Base Library -->
+    <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
 </head>
 <body class="reveal-content">
     <div class="page-loader" id="pageLoader">
@@ -46,7 +62,15 @@
             document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : '';
         }
         document.querySelectorAll('#mobileNav a').forEach(a => {
-            a.addEventListener('click', () => {
+            a.addEventListener('click', (e) => {
+                // If it's a dropdown toggle (has next sibling .m-nav-sub)
+                if (a.nextElementSibling && a.nextElementSibling.classList.contains('m-nav-sub')) {
+                    return;
+                }
+                // Ignore # links
+                if (a.getAttribute('href') === '#') {
+                    return;
+                }
                 document.getElementById('hamburger').classList.remove('open');
                 document.getElementById('mobileNav').classList.remove('open');
                 document.body.style.overflow = '';

@@ -11,14 +11,14 @@ return new class extends Migration
         Schema::create('taggables', function (Blueprint $table) {
             $table->unsignedBigInteger('tag_id');
             $table->morphs('taggable');
-            $table->unique(['tag_id', 'taggable_id', 'taggable_type'], 'taggables_unique');
+            $table->primary(['tag_id', 'taggable_id', 'taggable_type'], 'taggables_primary');
             $table->foreign('tag_id')->references('id')->on('tags')->onDelete('cascade');
         });
 
         Schema::create('categoriables', function (Blueprint $table) {
             $table->unsignedBigInteger('category_id');
             $table->morphs('categoriable');
-            $table->unique(['category_id', 'categoriable_id', 'categoriable_type'], 'categoriables_unique');
+            $table->primary(['category_id', 'categoriable_id', 'categoriable_type'], 'categoriables_primary');
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
         });
     }

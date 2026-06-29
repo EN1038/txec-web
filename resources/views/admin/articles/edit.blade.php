@@ -1,1 +1,1 @@
-@include('admin.articles.form')
+@include('admin.components.content-form')
