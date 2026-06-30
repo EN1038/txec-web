@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin'      => \App\Http\Middleware\AdminMiddleware::class,
         ]);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\StoreIntendedUrl::class,
+        ]);
+
         $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
             if ($request->is('myadmin*') || $request->segment(1) === 'myadmin') {
                 return route('custom.admin.login');

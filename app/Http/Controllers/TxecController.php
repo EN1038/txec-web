@@ -105,12 +105,12 @@ class TxecController extends Controller
             })->firstOrFail();
 
         if ($post->access_level === 'exclusive' && !auth()->check()) {
-            return redirect()->route('txec.register')->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
+            return redirect()->route('txec.register', ['redirect' => route('txec.blog.detail', $post->frontend_slug)])->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
         }
 
         $post->increment('view_count');
 
-        $relatedPosts = \App\Models\Article::with('author')->whereIn('content_type', ['activity', 'blog'])->where('status', 'published')->where('id', '!=', $post->id)->inRandomOrder()->take(5)->get();
+        $relatedPosts = \App\Models\Article::with('author')->where('status', 'published')->where('content_type', $post->content_type)->where('id', '!=', $post->id)->inRandomOrder()->take(5)->get();
         
         $commentForm = null;
         if ($post->allow_comments && $post->comment_form_id) {
@@ -137,6 +137,18 @@ class TxecController extends Controller
         // Prevent path traversal
         if (!str_starts_with(realpath($fullPath), realpath(storage_path('app/public')))) {
             abort(403, 'Unauthorized file access.');
+        }
+        
+        $name = $request->query('name');
+        if ($name) {
+            $extension = pathinfo($fullPath, PATHINFO_EXTENSION);
+            $nameExtension = pathinfo($name, PATHINFO_EXTENSION);
+            
+            // if name doesn't have an extension, append original extension
+            if (!$nameExtension && $extension) {
+                $name .= '.' . $extension;
+            }
+            return response()->download($fullPath, $name);
         }
         
         return response()->download($fullPath);
@@ -176,10 +188,10 @@ class TxecController extends Controller
         }
 
         $exclusive = (clone $query)->where('access_level', 'exclusive');
-        $exclusive = $exclusive->orderBy($orderByCol, $orderByDir)->paginate(12, ['*'], 'exclusive_page');
+        $exclusive = $exclusive->orderBy($orderByCol, $orderByDir)->paginate(6, ['*'], 'exclusive_page');
 
-        $public = (clone $query)->where('access_level', 'public');
-        $public = $public->orderBy($orderByCol, $orderByDir)->paginate(12, ['*'], 'public_page');
+        $public = (clone $query); // Include both public and exclusive in 'All Articles' tab
+        $public = $public->orderBy($orderByCol, $orderByDir)->paginate(6, ['*'], 'public_page');
 
         $newsQuery = \App\Models\Article::with('category')
             ->where('status', 'published')
@@ -192,15 +204,14 @@ class TxecController extends Controller
             });
         }
             
-        $newsItems = $newsQuery->orderBy($orderByCol, $orderByDir)->paginate(12, ['*'], 'news_page');
+        $newsItems = $newsQuery->orderBy($orderByCol, $orderByDir)->paginate(6, ['*'], 'news_page');
 
         $publicCategories = \App\Models\Category::where('type', 'article')
             ->whereIn('id', function($query) {
                 $query->select('category_id')
                       ->from('articles')
                       ->where('status', 'published')
-                      ->where('content_type', 'article')
-                      ->where('access_level', 'public');
+                      ->where('content_type', 'article'); // Get categories for both public and exclusive
             })->get();
 
         $exclusiveCategories = \App\Models\Category::where('type', 'article')
@@ -235,12 +246,12 @@ class TxecController extends Controller
             })->firstOrFail();
 
         if ($article->access_level === 'exclusive' && !auth()->check()) {
-            return redirect()->route('txec.register')->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
+            return redirect()->route('txec.register', ['redirect' => route('txec.article.detail', $article->frontend_slug)])->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
         }
 
         $article->increment('view_count');
 
-        $relatedArticles = \App\Models\Article::with('author')->where('status', 'published')->where('id', '!=', $article->id)->inRandomOrder()->take(3)->get();
+        $relatedArticles = \App\Models\Article::with('author')->where('status', 'published')->where('content_type', $article->content_type)->where('id', '!=', $article->id)->inRandomOrder()->take(3)->get();
 
         $commentForm = null;
         if ($article->allow_comments && $article->comment_form_id) {
@@ -275,14 +286,14 @@ class TxecController extends Controller
             })->firstOrFail();
 
         if ($news->access_level === 'exclusive' && !auth()->check()) {
-            return redirect()->route('txec.register')->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
+            return redirect()->route('txec.register', ['redirect' => route('txec.news.detail', $news->frontend_slug)])->with('error', 'กรุณาสมัครสมาชิกเพื่ออ่านเนื้อหา Exclusive นี้');
         }
 
         $news->increment('view_count');
 
         $relatedNews = \App\Models\Article::with('author', 'category')
             ->where('status', 'published')
-            ->where('content_type', 'news')
+            ->where('content_type', $news->content_type)
             ->where('id', '!=', $news->id)
             ->inRandomOrder()
             ->take(3)
@@ -299,6 +310,32 @@ class TxecController extends Controller
     public function submitRegister(Request $request)
     {
         $registerForm = \App\Models\Form::with('customFields')->where('name', 'Registration')->first();
+
+        // Verify reCAPTCHA
+        if (!empty(config('services.recaptcha.secret_key'))) {
+            $recaptchaResponse = $request->input('g-recaptcha-response');
+            if (!$recaptchaResponse) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
+                ], 422);
+            }
+
+            $response = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => config('services.recaptcha.secret_key'),
+                'response' => $recaptchaResponse,
+                'remoteip' => $request->ip()
+            ]);
+
+            $recaptchaData = $response->json();
+
+            if (!$recaptchaData['success'] || $recaptchaData['score'] < 0.5) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
+                ], 422);
+            }
+        }
 
         // 1. Validate fixed fields
         $freeEmailDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com', 'mail.com', 'aol.com', 'protonmail.com'];
@@ -452,7 +489,7 @@ class TxecController extends Controller
 
         // Create Member
         $sessionData['email_verified_at'] = now();
-        \App\Models\Member::create($sessionData);
+        $member = \App\Models\Member::create($sessionData);
 
         // --- Send to Google Sheets and HubSpot ---
         try {
@@ -529,13 +566,18 @@ class TxecController extends Controller
         }
         // -----------------------------------------
 
+        // Log the user in
+        \Illuminate\Support\Facades\Auth::login($member);
+
         session()->forget(['registration_data', 'registration_otp', 'registration_otp_time']);
-        session()->flash('status', 'ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่านของคุณ');
+        session()->flash('status', 'ลงทะเบียนสำเร็จ และเข้าสู่ระบบเรียบร้อยแล้ว');
+
+        $redirectUrl = session()->pull('url.intended', route('profile.show', ['locale' => app()->getLocale() ?? 'th']));
 
         return response()->json([
             'success' => true,
-            'message' => 'ลงทะเบียนสำเร็จ',
-            'redirect' => route('login'),
+            'message' => 'ลงทะเบียนสำเร็จ และเข้าสู่ระบบเรียบร้อยแล้ว',
+            'redirect' => $redirectUrl,
         ]);
     }
 
@@ -660,6 +702,32 @@ class TxecController extends Controller
                 'success' => false,
                 'message' => 'ฟอร์มติดต่อยังไม่พร้อมให้ใช้งาน',
             ], 422);
+        }
+
+        // Verify reCAPTCHA
+        if (!empty(config('services.recaptcha.secret_key'))) {
+            $recaptchaResponse = $request->input('g-recaptcha-response');
+            if (!$recaptchaResponse) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
+                ], 422);
+            }
+
+            $response = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                'secret' => config('services.recaptcha.secret_key'),
+                'response' => $recaptchaResponse,
+                'remoteip' => $request->ip()
+            ]);
+
+            $recaptchaData = $response->json();
+
+            if (!$recaptchaData['success'] || $recaptchaData['score'] < 0.5) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
+                ], 422);
+            }
         }
 
         $rules = ['custom_fields' => 'required|array'];

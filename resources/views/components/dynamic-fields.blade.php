@@ -102,6 +102,7 @@
                         type="{{ $field->type === 'email' ? 'email' : ($field->type === 'tel' ? 'tel' : ($field->type === 'date' ? 'date' : 'text')) }}"
                         value="{{ $value }}"
                         {{ $field->is_required ? 'required' : '' }}
+                        @if($field->type === 'tel') inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');" @endif
                         placeholder="{{ $placeholderMap[$field->name] ?? '' }}">
                 @endif
             </div>
@@ -147,6 +148,7 @@
                                    class="form-control"
                                    value="{{ $value }}"
                                    {{ $field->is_required ? 'required' : '' }}
+                                   inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'');"
                                    style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
                         
                         @elseif($field->type === 'textarea')

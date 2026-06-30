@@ -14,7 +14,7 @@
             $enUrl = $currentRoute ? route($currentRoute, array_merge($routeParams, ['locale' => 'en'])) : url('/en');
             $currentLocale = app()->getLocale();
         @endphp
-        @if(in_array($currentRoute, ['txec.articles', 'txec.article.detail', 'txec.blog', 'txec.blog.detail']))
+        @if(false && in_array($currentRoute, ['txec.articles', 'txec.article.detail', 'txec.blog', 'txec.blog.detail']))
         <div class="m-nav-section" style="padding: 10px 24px; border-bottom: 1px solid rgba(0,0,0,0.05); display:flex; justify-content:center;">
             <div style="background:#f3f4f6; border-radius:30px; padding:4px; display:inline-flex; gap:4px;">
                 <a href="{{ $thUrl }}" style="text-decoration:none; padding:8px 24px; border-radius:20px; font-size:14px; font-weight:700; color:{{ $currentLocale==='th'?'#fff':'var(--text-muted)' }}; background:{{ $currentLocale==='th'?'var(--blue)':'transparent' }};">ภาษาไทย</a>

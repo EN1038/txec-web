@@ -25,6 +25,10 @@
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         กำหนดการ
       </button>
+      <button type="button" class="tab-nav-btn" onclick="switchTab('seo',this)">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        SEO & การแชร์
+      </button>
     </div>
 
     <!-- TAB: ข้อมูลหลัก -->
@@ -45,7 +49,8 @@
           </div>
           <div class="fg">
             <label class="fl">เนื้อหาละเอียด</label>
-            <textarea name="content" class="fi" rows="8" placeholder="รายละเอียดกิจกรรม">{{ old('content', $blog->content ?? '') }}</textarea>
+            <input type="hidden" name="content" id="hiddenContent">
+            <div id="editor-container" style="background:#fff; border-radius: 0 0 10px 10px; min-height:300px; font-family: 'Sarabun', sans-serif; font-size:15px; white-space: pre-wrap;">{!! old('content', $blog->content ?? '') !!}</div>
           </div>
           <div class="fg">
             <label class="fl">หมวดหมู่ (Category)</label>
@@ -54,6 +59,22 @@
               @foreach($categories as $cat)
                 <option value="{{ $cat->id }}" {{ old('category_id', $blog->category_id ?? '') == $cat->id ? 'selected' : '' }}>{{ $cat->name_th }}</option>
               @endforeach
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">ผู้สร้างกิจกรรม / ผู้เขียน (แสดงผลหน้าเว็บ)</label>
+            <select name="cms_author_id" class="fi fi-select">
+              <option value="">-- ไม่ระบุ (ใช้ชื่อแอดมินผู้สร้าง) --</option>
+              @php
+                $currentCmsAuthorId = $blog->cms_author_id ?? null;
+              @endphp
+              @if(isset($authors))
+                @foreach($authors as $author)
+                  <option value="{{ $author->id }}" {{ old('cms_author_id', $currentCmsAuthorId) == $author->id ? 'selected' : '' }}>
+                    {{ $author->name }}
+                  </option>
+                @endforeach
+              @endif
             </select>
           </div>
           <div class="grid-2">
@@ -257,6 +278,133 @@
         </div>
       </div>
     </div>
+    <!-- TAB: SEO & การแชร์ -->
+    <div id="tab-seo" class="tab-panel">
+      <!-- SEO & PREVIEW CARD -->
+      <div class="ec" style="border-color:#e879f9;margin-bottom:24px;">
+        <div class="ec-header" style="background:#fdf4ff;color:#a855f7;border-bottom-color:#f5d0fe;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <svg style="width:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            SEO & พรีวิว
+          </div>
+          <span style="font-size:11px;background:#ef4444;color:#fff;padding:2px 8px;border-radius:12px;font-weight:600;" id="seoScoreBad">ต้องปรับปรุง</span>
+        </div>
+        <div class="ec-body seo-grid">
+          
+          <!-- LEFT: INPUTS -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="fg" style="margin-bottom:0;">
+              <label class="fl" style="font-size:13px;color:#4b5563;">คีย์เวิร์ดหลัก (Focus Keyword)</label>
+              <input type="text" name="focus_keyword" id="focusKeyword" class="fi" placeholder="เช่น สัมมนา, กิจกรรม..." value="{{ old('focus_keyword', $blog->focus_keyword ?? '') }}" style="border-color:#e5e7eb;box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+            </div>
+            
+            <div class="seo-lang-grid">
+              <!-- THAI -->
+              <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+                <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                  <span style="background:#cbd5e1;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">TH</span> ภาษาไทย
+                </div>
+                <div class="fg" style="margin-bottom:12px;">
+                  <label class="fl" style="font-size:12px;">หัวข้อ SEO (Meta Title)</label>
+                  <input type="text" name="meta_title" id="metaTitle" class="fi" placeholder="หัวข้อที่จะแสดงใน Google" value="{{ old('meta_title', $blog->meta_title ?? '') }}" oninput="updateGooglePreview()" maxlength="60" style="font-size:13px;padding:8px 12px;">
+                  <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px" id="metaTitleCount">0/60</div>
+                </div>
+                <div class="fg" style="margin-bottom:0;">
+                  <label class="fl" style="font-size:12px;">คำอธิบาย SEO (Meta Description)</label>
+                  <textarea name="meta_description" id="metaDesc" class="fi" rows="3" placeholder="คำอธิบายสั้นๆ น่าสนใจ..." oninput="updateGooglePreview()" maxlength="160" style="font-size:13px;padding:8px 12px;resize:none;">{{ old('meta_description', $blog->meta_description ?? '') }}</textarea>
+                  <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px" id="metaDescCount">0/160</div>
+                </div>
+              </div>
+
+              <!-- ENGLISH -->
+              <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+                <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                  <span style="background:#cbd5e1;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;">EN</span> English
+                </div>
+                <div class="fg" style="margin-bottom:12px;">
+                  <label class="fl" style="font-size:12px;">Meta Title</label>
+                  <input type="text" name="meta_title_en" id="metaTitleEn" class="fi" placeholder="English Title for Google" value="{{ old('meta_title_en', $blog->meta_title_en ?? '') }}" oninput="updateGooglePreviewEn()" maxlength="60" style="font-size:13px;padding:8px 12px;">
+                  <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px" id="metaTitleCountEn">0/60</div>
+                </div>
+                <div class="fg" style="margin-bottom:0;">
+                  <label class="fl" style="font-size:12px;">Meta Description</label>
+                  <textarea name="meta_description_en" id="metaDescEn" class="fi" rows="3" placeholder="English Description..." oninput="updateGooglePreviewEn()" maxlength="160" style="font-size:13px;padding:8px 12px;resize:none;">{{ old('meta_description_en', $blog->meta_description_en ?? '') }}</textarea>
+                  <div style="font-size:11px;color:#9ca3af;text-align:right;margin-top:4px" id="metaDescCountEn">0/160</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: PREVIEW -->
+          <div style="position:sticky;top:20px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;color:#374151;">
+              <svg style="width:16px;color:#1a0dab" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+              ตัวอย่าง Google Search
+            </div>
+            <div style="border:1px solid #E5E7EB;border-radius:12px;padding:16px;background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05),0 2px 4px -1px rgba(0,0,0,0.03);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                <div style="background:#f1f5f9;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;"><svg style="width:14px;color:#64748b;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+                <div>
+                  <div style="font-weight:600;line-height:1;font-size:13px;color:#111827;">yoursite.com</div>
+                  <div style="font-size:12px;color:#4b5563;margin-top:2px;letter-spacing:0.2px;">https://yoursite.com/activity/<span id="gpSlug">slug</span></div>
+                </div>
+              </div>
+              <div style="color:#1a0dab;font-size:18px;font-weight:600;line-height:1.4;margin-bottom:4px;cursor:pointer;" id="gpTitle" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">ชื่อกิจกรรมของคุณจะแสดงที่นี่</div>
+              <div style="color:#4b5563;font-size:13px;line-height:1.6;" id="gpDesc">คำอธิบายกิจกรรมจะแสดงที่นี่เป็นข้อความตัวอย่างจาก Google Search...</div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- SOCIAL META CARD -->
+      <div class="ec">
+        <div class="ec-header">
+          <svg style="width:16px;color:#a855f7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Social Meta (Open Graph)
+        </div>
+        <div class="ec-body seo-grid">
+          
+          <!-- LEFT: TOGGLE -->
+          <div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;">
+                <div>
+                  <div style="font-size:14px;color:#111827;font-weight:700;margin-bottom:4px;">ใช้รูปภาพปกเป็น OG Image</div>
+                  <div style="font-size:13px;color:#64748b;line-height:1.5;">ระบบจะดึงรูปภาพปก (Featured Image) ที่คุณตั้งค่าไว้ในแถบด้านขวา มาใช้เป็นรูปภาพประกอบเวลาที่มีคนนำลิงก์กิจกรรมนี้ไปแชร์ลงบน Facebook หรือ LINE โดยอัตโนมัติ</div>
+                </div>
+                <label style="position:relative;display:inline-block;width:44px;height:24px;flex-shrink:0;">
+                  <input type="checkbox" name="use_og_image" value="1" {{ (!isset($blog) || $blog->use_og_image) ? 'checked' : '' }} style="opacity:0;width:0;height:0;" id="ogImageToggle">
+                  <span style="position:absolute;cursor:pointer;inset:0;border-radius:24px;transition:0.4s;" class="slider" id="ogSlider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: PREVIEW -->
+          <div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#374151;display:flex;align-items:center;gap:6px">
+              <svg style="width:16px;color:#0866ff" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              ตัวอย่าง Facebook / LINE
+            </div>
+            <div style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 4px 6px -1px rgba(0,0,0,0.05);">
+              <div id="fbPreviewImgContainer" style="width:100%;aspect-ratio:1.91/1;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6b7280;position:relative">
+                <img id="fbPreviewImg" src="{{ isset($blog) && $blog->featured_image ? asset('storage/'.$blog->featured_image) : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' }}" style="width:100%;height:100%;object-fit:cover;{{ isset($blog) && $blog->featured_image ? 'display:block;' : 'display:none;' }}position:absolute;inset:0;z-index:2" onerror="this.style.display='none'; document.getElementById('fbPreviewPlaceholder').style.display='flex';">
+                <div id="fbPreviewPlaceholder" style="flex-direction:column; align-items:center; position:relative; z-index:1; {{ isset($blog) && $blog->featured_image ? 'display:none;' : 'display:flex;' }}">
+                    <svg style="width:32px;height:32px;opacity:0.4;margin-bottom:8px" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span style="font-size:12px;">ไม่มีรูปภาพ OG Image</span>
+                </div>
+              </div>
+              <div style="padding:12px 16px;background:#f8fafc;border-top:1px solid #E5E7EB">
+                <div style="font-size:10px;color:#64748b;text-transform:uppercase;margin-bottom:4px;letter-spacing:0.5px;">yoursite.com</div>
+                <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:4px" id="fbPreviewTitle">ชื่อกิจกรรม</div>
+                <div style="font-size:13px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="fbPreviewDesc">คำอธิบายจะแสดงที่นี่...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </div><!-- /left col -->
 
@@ -294,10 +442,6 @@
         @if(isset($blog) && $blog->featured_image)
         <div style="position:relative; display:inline-block; margin-bottom:12px; width:100%;">
           <img id="img-preview" src="{{ Storage::url($blog->featured_image) }}" class="img-preview" style="width:100%; display:block;">
-          <label style="display:flex; align-items:center; gap:4px; margin-top:8px; font-size:12px; color:#dc2626; cursor:pointer; background:#fee2e2; padding:4px 8px; border-radius:6px; width:fit-content; border:1px solid #fecaca;">
-            <input type="checkbox" name="delete_featured_image" value="1" onchange="document.getElementById('img-preview').style.opacity = this.checked ? '0.3' : '1';">
-            ลบรูปหน้าปกเดิม
-          </label>
         </div>
         @else
         <div id="img-preview" style="width:100%;aspect-ratio:3/4;border-radius:10px;background:#F3F4F6;border:1px dashed #D1D5DB;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
@@ -314,16 +458,16 @@
       </div>
     </div>
 
-    <!-- META CARD -->
+    <!-- URL & PUBLISH CARD -->
     <div class="sb-card">
       <div class="sb-card-head">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-        URL & SEO
+        URL & การเผยแพร่
       </div>
       <div class="sb-card-body">
         <div class="fg">
           <label class="fl">Slug (URL)</label>
-          <input type="text" name="slug" class="fi" style="font-size:12px;font-family:monospace;" value="{{ old('slug', $blog->slug ?? '') }}" placeholder="url-slug">
+          <input type="text" name="slug" class="fi" style="font-size:12px;font-family:monospace;" value="{{ old('slug', $blog->slug ?? '') }}" placeholder="url-slug" id="slugInput">
         </div>
         <div class="fg">
           <label class="fl">วันที่เผยแพร่</label>
@@ -332,11 +476,27 @@
       </div>
     </div>
 
+
+
   </div><!-- /sidebar -->
 </div>
 
 @section('styles')
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 <style>
+  /* Slider Toggle */
+  .slider { background: #E5E7EB; }
+  .slider::before {
+    position: absolute; content: ""; height: 16px; width: 16px;
+    left: 4px; bottom: 4px; background: white; border-radius: 50%;
+    transition: 0.4s;
+  }
+  input:checked + .slider { background: #a855f7; }
+  input:checked + .slider::before { transform: translateX(20px); }
+
+  .ql-container { font-family: 'Sarabun', sans-serif; font-size: 15px; border-radius: 0 0 10px 10px; min-height: 300px; background: #fff; border: 1.5px solid #E5E7EB; border-top: none; }
+  .ql-toolbar { border-radius: 10px 10px 0 0; background: #f9fafb; font-family: 'Sarabun', sans-serif; border: 1.5px solid #E5E7EB; }
+  .ql-editor { min-height: 300px; }
 /* ── EDITOR LAYOUT ── */
 .editor-wrap {
   display: grid;
@@ -345,8 +505,17 @@
   align-items: start;
   width: 100%;
 }
-@media(max-width:768px){ .editor-wrap{grid-template-columns:1fr;} }
+.seo-grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 32px; align-items: start; }
+.seo-lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
+@media(max-width:1024px){
+  .seo-grid { grid-template-columns: 1fr; }
+  .seo-grid > div:last-child { position: static !important; }
+}
+@media(max-width:768px){ 
+  .editor-wrap { grid-template-columns: 1fr; } 
+  .seo-lang-grid { grid-template-columns: 1fr; }
+}
 /* ── CARDS ── */
 .ec { background:#fff; border-radius:14px; border:1px solid #E5E7EB; overflow:hidden; }
 .ec-header {
@@ -490,6 +659,7 @@ textarea.fi { resize:vertical; min-height:120px; }
 @endsection
 
 @section('scripts')
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
 <script>
 // ─── TAB SWITCH ───
 function switchTab(id, btn) {
@@ -498,6 +668,27 @@ function switchTab(id, btn) {
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
 }
+
+// ─── QUILL EDITOR INIT ───
+var quill = new Quill('#editor-container', {
+  theme: 'snow',
+  placeholder: 'เขียนรายละเอียดกิจกรรมที่นี่ (รองรับการจัดรูปแบบ)...',
+  modules: {
+    toolbar: [
+      [{ 'header': [1, 2, 3, 4, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+      ['link', 'image', 'blockquote', 'code-block'],
+      ['clean']
+    ]
+  }
+});
+quill.on('text-change', function() {
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
+});
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
+});
 
 let originalFeaturedHTML = null;
 
@@ -596,7 +787,7 @@ existingAgenda.forEach(function(item) {
   addAgendaItem(item.time || '', item.title || '', item.desc || '');
 });
 
-// ─── FORM SUBMIT: collect agenda JSON ───
+// ─── FORM SUBMIT: collect agenda JSON and Quill content ───
 document.getElementById('main-form').addEventListener('submit', function() {
   var agendaData = [];
   document.querySelectorAll('.agenda-item').forEach(function(row) {
@@ -610,6 +801,7 @@ document.getElementById('main-form').addEventListener('submit', function() {
     });
   });
   document.getElementById('agenda_json_input').value = agendaData.length ? JSON.stringify(agendaData) : '';
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
 });
 
 // ─── FILE DROP ZONE LABEL & PREVIEW ───
@@ -740,6 +932,71 @@ document.querySelectorAll('.file-drop input[type=file]').forEach(function(input)
       }
     }
   });
+
+  // Sync Title to Slug and Google Preview
+  document.querySelector('input[name="title"]').addEventListener('input', function() {
+    const val = this.value;
+    const slugInput = document.getElementById('slugInput');
+    if (slugInput && !slugInput.dataset.manual) {
+      slugInput.value = val.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (document.getElementById('gpSlug')) {
+        document.getElementById('gpSlug').textContent = slugInput.value || 'slug';
+      }
+    }
+    
+    if(document.getElementById('metaTitle') && !document.getElementById('metaTitle').value && document.getElementById('gpTitle')) {
+      document.getElementById('gpTitle').textContent = val || 'ชื่อกิจกรรมของคุณจะแสดงที่นี่';
+    }
+  });
+
+  if (document.getElementById('slugInput')) {
+    document.getElementById('slugInput').addEventListener('input', function() {
+      this.dataset.manual = '1';
+    });
+  }
+
+  if (document.getElementById('ogImageToggle')) {
+    document.getElementById('ogImageToggle').addEventListener('change', function() {
+      const fbImg = document.getElementById('fbPreviewImg');
+      const fbPlaceholder = document.getElementById('fbPreviewPlaceholder');
+      if(this.checked) {
+        if (fbImg.src && fbImg.src !== window.location.href) {
+          fbImg.style.display = 'block';
+          fbPlaceholder.style.display = 'none';
+        }
+      } else {
+        fbImg.style.display = 'none';
+        fbPlaceholder.style.display = 'flex';
+      }
+    });
+  }
 });
+
+function updateGooglePreview() {
+  const mTitle = document.getElementById('metaTitle') ? document.getElementById('metaTitle').value : '';
+  const mDesc = document.getElementById('metaDesc') ? document.getElementById('metaDesc').value : '';
+  
+  if (document.getElementById('metaTitleCount')) {
+    document.getElementById('metaTitleCount').textContent = mTitle.length + '/60';
+    document.getElementById('metaDescCount').textContent = mDesc.length + '/160';
+  }
+  
+  if (document.getElementById('gpTitle')) {
+    document.getElementById('gpTitle').textContent = mTitle || 'ชื่อกิจกรรมของคุณจะแสดงที่นี่';
+  }
+  if (document.getElementById('gpDesc')) {
+    document.getElementById('gpDesc').textContent = mDesc || 'คำอธิบายกิจกรรมจะแสดงที่นี่เป็นข้อความตัวอย่างจาก Google Search...';
+  }
+}
+
+function updateGooglePreviewEn() {
+  const mTitle = document.getElementById('metaTitleEn') ? document.getElementById('metaTitleEn').value : '';
+  const mDesc = document.getElementById('metaDescEn') ? document.getElementById('metaDescEn').value : '';
+  
+  if (document.getElementById('metaTitleCountEn')) {
+    document.getElementById('metaTitleCountEn').textContent = mTitle.length + '/60';
+    document.getElementById('metaDescCountEn').textContent = mDesc.length + '/160';
+  }
+}
 </script>
 @endsection

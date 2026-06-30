@@ -107,7 +107,7 @@
         แสดง {{ $logs->firstItem() }}–{{ $logs->lastItem() }} จาก {{ $logs->total() }} รายการ
       </div>
       <div class="pagination-links">
-        {{ $logs->links() }}
+        {{ $logs->links('admin.partials.pagination') }}
       </div>
     </div>
   @endif

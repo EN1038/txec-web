@@ -34,3 +34,9 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
 }
+
+/* Remove Edge native password reveal icon to prevent duplication */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

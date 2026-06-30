@@ -67,8 +67,8 @@
 .profile-nav-item.danger:hover { background: rgba(191,19,25,0.06); color: var(--red); }
 
 /* ── Main Content ── */
-.profile-main { display: flex; flex-direction: column; gap: 20px; }
-.profile-section { background: #fff; border-radius: 20px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(25,44,132,0.06); display: none; }
+.profile-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.profile-section { background: #fff; border-radius: 20px; padding: 28px 32px; box-shadow: 0 2px 12px rgba(25,44,132,0.06); display: none; min-width: 0; }
 .profile-section.active { display: block; }
 .profile-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #f0f2f8; }
 .profile-section-title { font-size: 18px; font-weight: 800; color: var(--navy); }
@@ -119,8 +119,9 @@
 .benefit-icon { color: #059669; flex-shrink: 0; }
 
 /* ── Login history table ── */
-.history-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.history-table th { padding: 10px 14px; background: #f8f9fe; color: var(--navy); font-weight: 700; text-align: left; border-bottom: 2px solid #e8eaf0; }
+.history-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; margin-top: 10px; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+.history-table th { padding: 10px 14px; background: #f8f9fe; color: var(--navy); font-weight: 700; text-align: left; border-bottom: 2px solid #e8eaf0; white-space: nowrap; }
 .history-table td { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; color: #444; vertical-align: middle; }
 .history-table tr:last-child td { border-bottom: none; }
 .history-table tr:hover td { background: #f8f9fe; }
@@ -129,24 +130,58 @@
 
 /* ── Responsive ── */
 @media (max-width: 900px) {
-  .profile-container { grid-template-columns: 1fr; }
-  .profile-sidebar { flex-direction: row; flex-wrap: wrap; }
-  .profile-id-card { flex: 1; min-width: 220px; }
-  .profile-nav { flex: 1; min-width: 220px; display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
-  .profile-nav-item { flex: 1; min-width: 130px; justify-content: center; }
+  .profile-container { grid-template-columns: 1fr; gap: 20px; }
+  .profile-sidebar { flex-direction: column; }
+  .profile-id-card { flex: none; width: 100%; }
+  .profile-nav { 
+    flex: none; width: 100%; 
+    display: flex; flex-direction: row; flex-wrap: nowrap;
+    overflow-x: auto; gap: 6px; padding: 10px; 
+    -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: none; scrollbar-width: none;
+    position: sticky; top: 64px; z-index: 50;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(25,44,132,0.08);
+  }
+  .profile-nav::-webkit-scrollbar { display: none; }
+  .profile-nav-item { 
+    flex: 0 0 auto; 
+    width: auto; 
+    min-width: unset;
+    justify-content: center; 
+    padding: 10px 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .profile-nav-item .nav-label { display: inline; }
   .profile-nav-divider { display: none; }
 }
 @media (max-width: 640px) {
   .profile-page { padding-top: 80px; }
-  .profile-container { padding: 0 16px; }
+  .profile-container { padding: 0 14px; }
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .full { grid-column: 1; }
-  .profile-section { padding: 20px 18px; }
+  .profile-section { padding: 18px 16px; border-radius: 16px; }
+  .profile-section-header { flex-direction: column; align-items: flex-start; gap: 12px; }
   .benefit-grid { grid-template-columns: 1fr; }
-  .package-current { flex-direction: column; align-items: flex-start; }
+  .package-current { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .package-upgrade-btn { width: 100%; justify-content: center; }
   .history-table th, .history-table td { padding: 8px 10px; font-size: 12px; }
+  .profile-id-card { padding: 22px 18px; border-radius: 16px; }
+  .profile-avatar { width: 60px; height: 60px; font-size: 22px; }
+  .profile-name { font-size: 15px; }
+  .btn-primary { width: 100%; justify-content: center; }
+  form[style*="max-width:480px"] { max-width: 100% !important; }
+  .profile-nav-item { padding: 8px 12px; font-size: 12px; }
+  .profile-nav-item svg { width: 14px; height: 14px; }
+  .profile-nav-item .nav-label { display: none; }
 }
-</style>
+@media (max-width: 380px) {
+  .profile-nav-item .nav-label { display: none; }
+  .profile-nav-item { padding: 10px; }
+}</style>
 @endsection
 
 @section('content')
@@ -178,7 +213,7 @@
       <!-- ID Card -->
       <div class="profile-id-card">
         <div class="profile-avatar">
-          {{ strtoupper(substr(auth()->user()->firstname ?? auth()->user()->name, 0, 1)) }}
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
         <div class="profile-name">{{ $profileName }}</div>
         <div class="profile-email">{{ $profileUser->email }}</div>
@@ -192,31 +227,31 @@
       <nav class="profile-nav">
         <button class="profile-nav-item active" onclick="switchTab('info', this)" id="tab-info">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          ข้อมูลส่วนตัว
+          <span class="nav-label">ข้อมูลส่วนตัว</span>
         </button>
         <button class="profile-nav-item" onclick="switchTab('org', this)" id="tab-org">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          ข้อมูลองค์กร
+          <span class="nav-label">ข้อมูลองค์กร</span>
         </button>
         <button class="profile-nav-item" onclick="switchTab('package', this)" id="tab-package">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          แพ็คเกจ
+          <span class="nav-label">แพ็คเกจ</span>
         </button>
         <button class="profile-nav-item" onclick="switchTab('history', this)" id="tab-history">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          ประวัติ Login
+          <span class="nav-label">ประวัติ Login</span>
         </button>
         <div class="profile-nav-divider"></div>
         <button class="profile-nav-item" onclick="switchTab('password', this)" id="tab-password">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          เปลี่ยนรหัสผ่าน
+          <span class="nav-label">เปลี่ยนรหัสผ่าน</span>
         </button>
         <div class="profile-nav-divider"></div>
         <form method="POST" action="{{ route('logout') }}" style="display:contents;">
           @csrf
           <button type="submit" class="profile-nav-item danger">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            ออกจากระบบ
+            <span class="nav-label">ออกจากระบบ</span>
           </button>
         </form>
       </nav>
@@ -268,13 +303,13 @@
                 <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
                 <input type="email" class="form-input" value="{{ auth()->user()->email }}" disabled style="opacity:0.7;cursor:not-allowed;">
               </div>
-              <span class="form-hint">ไม่สามารถเปลี่ยนอีเมลได้ กรุณาติดต่อผู้ดูแลระบบ</span>
+              <span class="form-hint">ไม่สามารถเปลี่ยนอีเมลได้ <a href="{{ url((app()->getLocale() ?? 'th') . '/about') }}#contact" style="color: var(--blue); text-decoration: underline;">กรุณาติดต่อผู้ดูแลระบบ</a></span>
             </div>
             <div class="form-group">
               <label class="form-label">เบอร์โทรศัพท์</label>
               <div class="form-input-wrap">
                 <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.99 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.9 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6.91 6.91l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-                <input type="text" name="phone" class="form-input" value="{{ old('phone', auth()->user()->phone) }}" placeholder="0812345678">
+                <input type="text" name="phone" class="form-input" value="{{ old('phone', auth()->user()->phone) }}" placeholder="0812345678" inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
               </div>
             </div>
             <div class="form-group">
@@ -384,7 +419,7 @@
             ยังไม่มีประวัติการเข้าสู่ระบบ
           </div>
         @else
-          <div style="overflow-x:auto;">
+          <div class="history-table-wrap">
             <table class="history-table">
               <thead>
                 <tr>
@@ -430,10 +465,10 @@
           <div class="alert-error">{{ $errors->first() }}</div>
         @endif
 
-        <form method="POST" action="{{ route('profile.password') }}" style="max-width:480px;">
+        <form method="POST" action="{{ route('profile.password') }}" style="width: 100%;">
           @csrf @method('PUT')
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <div class="form-group">
+          <div class="form-grid">
+            <div class="form-group full">
               <label class="form-label">รหัสผ่านปัจจุบัน <span>*</span></label>
               <div class="form-input-wrap">
                 <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
@@ -441,7 +476,7 @@
                 <span class="input-icon-right" onclick="togglePwd('current_password', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
               </div>
             </div>
-            <div class="form-group">
+            <div class="form-group full">
               <label class="form-label">รหัสผ่านใหม่ <span>*</span></label>
               <div class="form-input-wrap">
                 <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
@@ -451,14 +486,14 @@
               <div class="password-strength" style="height:4px;background:#e8eaf0;border-radius:4px;margin-top:8px;overflow:hidden;"><div id="strBar" style="height:100%;width:0;transition:width 0.3s,background 0.3s;border-radius:4px;"></div></div>
               <span class="form-hint" id="strText">กรอกรหัสผ่านเพื่อดูระดับความปลอดภัย</span>
             </div>
-            <div class="form-group">
+            <div class="form-group full">
               <label class="form-label">ยืนยันรหัสผ่านใหม่ <span>*</span></label>
               <div class="form-input-wrap">
                 <span class="input-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
                 <input type="password" name="password_confirmation" class="form-input" placeholder="กรอกซ้ำอีกครั้ง" required>
               </div>
             </div>
-            <div>
+            <div class="form-group full" style="text-align: right; margin-top: 6px;">
               <button type="submit" class="btn-primary btn-danger">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 บันทึกรหัสผ่านใหม่

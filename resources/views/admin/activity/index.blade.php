@@ -173,7 +173,7 @@
   @if($blogs->hasPages())
     <div class="pagination">
       <div class="pagination-info">แสดง {{ $blogs->firstItem() }}–{{ $blogs->lastItem() }} จาก {{ $blogs->total() }} รายการ</div>
-      <div>{{ $blogs->links() }}</div>
+      <div>{{ $blogs->links('admin.partials.pagination') }}</div>
     </div>
   @endif
 </div>

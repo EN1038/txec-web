@@ -12,10 +12,11 @@ Route::get('/packages', function () { return redirect('/th/packages'); });
 Route::get('/activity', function () { return redirect('/th/activity'); });
 Route::get('/blog', function () { return redirect('/th/activity'); });
 Route::get('/articles', function () { return redirect('/th/articles'); });
-
+Route::get('/contact', function () { return redirect('/th/about#contact'); });
 // Locale-prefixed routes
 Route::prefix('{locale}')->middleware('set.locale')->where(['locale' => 'th|en'])->group(function () {
     Route::get('/', [TxecController::class, 'index'])->name('txec.index');
+    Route::get('/privacy', function () { return view('txec.privacy'); })->name('txec.privacy');
     Route::get('/about', [TxecController::class, 'about'])->name('txec.about');
     Route::get('/services', [TxecController::class, 'services'])->name('txec.services');
     Route::get('/packages', [TxecController::class, 'packages'])->name('txec.packages');
@@ -151,6 +152,13 @@ Route::prefix('myadmin')->name('custom.admin.')->middleware(['auth', 'admin'])->
     Route::prefix('members')->name('members.')->group(function () {
         Route::get('/history', [MemberAdminController::class, 'history'])->name('history');
     });
+    // Site Settings
+    Route::get('/settings', [App\Http\Controllers\Admin\SiteSettingController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [App\Http\Controllers\Admin\SiteSettingController::class, 'update'])->name('settings.update');
+
+    // Users
+    Route::resource('users', UserAdminController::class)->except(['show']);
+
     Route::resource('members', MemberAdminController::class)->except(['show']);
 
     // Packages

@@ -24,7 +24,7 @@
   /* ── TOOLBAR ── */
   .toolbar{background:#fff;border-bottom:1px solid var(--g200);padding:16px 80px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:64px;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.05);}
   .search-wrap{flex:1;min-width:200px;max-width:340px;position:relative;}
-  .search-wrap input{width:100%;padding:9px 14px 9px 36px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;transition:border-color .15s;}
+  .search-wrap input{width:100%;height:40px;box-sizing:border-box;padding:9px 14px 9px 36px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;transition:border-color .15s;}
   .search-wrap input::placeholder{color:#64748b;}
   .search-wrap input:focus{border-color:var(--navy);}
   .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#64748b;display:flex;}
@@ -33,9 +33,9 @@
   .cat-pill{padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#334155;border:1.5px solid #94a3b8;background:#fff;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;white-space:nowrap;}
   .cat-pill:hover{border-color:#64748b;color:#0f172a;background:#f8fafc;}
   .cat-pill.active{background:var(--navy);border-color:var(--navy);color:#fff;}
-  .cat-select{display:none;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;background:#fff;flex:1;max-width:300px;}
+  .cat-select{display:none;height:40px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;background:#fff;flex:1;max-width:300px;}
   @media(max-width:1024px){ .cat-pill-container{display:none;} .cat-select{display:block;} }
-  .sort-select{padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:12px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;cursor:pointer;background:#fff;}
+  .sort-select{height:40px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:12px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;cursor:pointer;background:#fff;}
   .result-count{font-size:13px;color:var(--text-muted);white-space:nowrap;margin-left:auto;}
 
   /* ── CONTENT AREA ── */
@@ -76,7 +76,7 @@
   .excl-desc{font-size:13px;color:var(--text-muted);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   /* Blur overlay for locked content */
   .excl-card-body.locked .excl-desc{filter:blur(3px);user-select:none;pointer-events:none;}
-  .lock-overlay{background:linear-gradient(to bottom,transparent 0%,rgba(255,255,255,.97) 50%);position:absolute;bottom:0;left:0;right:0;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;gap:8px;}
+  .lock-overlay{background:linear-gradient(to bottom,transparent 0%,rgba(255,255,255,.95) 40%,#fff 100%);position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px;gap:8px;}
   .lock-overlay-icon{display:flex;color:var(--navy);}
   .lock-overlay-text{font-size:13px;font-weight:700;color:var(--navy);text-align:center;}
   .lock-overlay-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:4px;}
@@ -224,37 +224,81 @@
 
 
       @foreach($public as $item)
-        <a href="{{ route('txec.article.detail', $item->frontend_slug) }}" class="art-card" data-category="{{ $item->category->name_th ?? 'ทั่วไป' }}">
-          <div class="art-card-img c-navy" @if($item->featured_image) style="background-image: url('{{ Storage::url($item->featured_image) }}');" @endif>
-            @if(!$item->featured_image)
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            @endif
-          </div>
-          <div class="art-card-body">
-            <div class="art-cat"><span class="cat-dot"></span><span style="color:var(--blue);">{{ $item->category->name_th ?? 'ทั่วไป' }}</span></div>
-            <div class="art-title">{{ $item->title }}</div>
-            <div class="art-desc">{{ Str::limit(strip_tags($item->excerpt ?? $item->content), 120) }}</div>
-            @if($item->tags && $item->tags->isNotEmpty())
-            <div class="art-tags">
-              @foreach($item->tags->take(3) as $tag)
-                <span class="tag">{{ $tag->name_th }}</span>
-              @endforeach
+        @if($item->access_level === 'exclusive')
+          <div class="excl-card" data-category="{{ $item->category->name_th ?? 'EXCLUSIVE' }}" style="cursor:pointer;" onclick="window.location='{{ route('txec.article.detail', $item->frontend_slug) }}'">
+            <div class="excl-card-img c-red" @if($item->featured_image) style="background-image: url('{{ Storage::url($item->featured_image) }}');" @endif>
+              @if(!$item->featured_image)
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              @endif
+              <span class="lock-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Members</span>
             </div>
-            @endif
-          </div>
-          <div class="art-card-footer">
-            <div class="art-meta-sm">
-              <span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                {{ $item->published_at ? $item->published_at->translatedFormat('d M Y') : '' }}
-              </span>
-              @if($item->reading_time)
-                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>@readingTime($item->reading_time)</span>
+            <div class="excl-card-body {{ !auth()->check() ? 'locked' : '' }}" style="position:relative;overflow:hidden;">
+              <div class="art-cat"><span style="color:#BF1319;font-size:10px;font-weight:800;">{{ $item->category->name_th ?? 'EXCLUSIVE' }}</span></div>
+              <div class="excl-title">{{ $item->title }}</div>
+              <div class="excl-desc">{{ Str::limit(html_entity_decode(strip_tags($item->excerpt ?? $item->content)), 120) }}</div>
+              
+              @if(!auth()->check())
+              <div class="lock-overlay">
+                <span class="lock-overlay-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+                <div class="lock-overlay-text">เนื้อหาสำหรับสมาชิก TXEC</div>
+                <div class="lock-overlay-sub">สมัครฟรีเพื่ออ่านบทความนี้</div>
+                <div style="display:flex; gap:8px; justify-content:center; width:100%; padding:0 10px; box-sizing:border-box;">
+                  <a href="{{ route('login', ['redirect' => route('txec.article.detail', $item->frontend_slug)]) }}" class="btn-unlock" style="flex:1; text-align:center; background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:9px 10px;" onclick="event.stopPropagation()">เข้าสู่ระบบ</a>
+                  <a href="{{ route('txec.register', ['redirect' => route('txec.article.detail', $item->frontend_slug)]) }}" class="btn-unlock" style="flex:1; text-align:center; padding:9px 10px; border:1.5px solid var(--red);" onclick="event.stopPropagation()">สมัครสมาชิก</a>
+                </div>
+              </div>
               @endif
             </div>
-            <span class="read-link">อ่านต่อ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
+            <div class="excl-card-footer">
+              <div class="art-meta-sm">
+                <span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  {{ $item->published_at ? $item->published_at->translatedFormat('d M Y') : '' }}
+                </span>
+                @if($item->reading_time)
+                  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>@readingTime($item->reading_time)</span>
+                @endif
+              </div>
+              @if(auth()->check())
+                <a href="{{ route('txec.article.detail', $item->frontend_slug) }}" style="font-size:12px;color:var(--blue);font-weight:700;text-decoration:none;" onclick="event.stopPropagation()">อ่านต่อ &rarr;</a>
+              @else
+                <span style="font-size:12px;color:var(--red);font-weight:700;">🔒 Members Only</span>
+              @endif
+            </div>
           </div>
-        </a>
+        @else
+          <a href="{{ route('txec.article.detail', $item->frontend_slug) }}" class="art-card" data-category="{{ $item->category->name_th ?? 'ทั่วไป' }}">
+            <div class="art-card-img c-navy" @if($item->featured_image) style="background-image: url('{{ Storage::url($item->featured_image) }}');" @endif>
+              @if(!$item->featured_image)
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              @endif
+            </div>
+            <div class="art-card-body">
+              <div class="art-cat"><span class="cat-dot"></span><span style="color:var(--blue);">{{ $item->category->name_th ?? 'ทั่วไป' }}</span></div>
+              <div class="art-title">{{ $item->title }}</div>
+              <div class="art-desc">{{ Str::limit(html_entity_decode(strip_tags($item->excerpt ?? $item->content)), 120) }}</div>
+              @if($item->tags && $item->tags->isNotEmpty())
+              <div class="art-tags">
+                @foreach($item->tags->take(3) as $tag)
+                  <span class="tag">{{ $tag->name_th }}</span>
+                @endforeach
+              </div>
+              @endif
+            </div>
+            <div class="art-card-footer">
+              <div class="art-meta-sm">
+                <span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  {{ $item->published_at ? $item->published_at->translatedFormat('d M Y') : '' }}
+                </span>
+                @if($item->reading_time)
+                  <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:text-bottom;margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>@readingTime($item->reading_time)</span>
+                @endif
+              </div>
+              <span class="read-link">อ่านต่อ <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
+            </div>
+          </a>
+        @endif
       @endforeach
     </div>
     
@@ -290,14 +334,17 @@
         <div class="excl-card-body {{ !auth()->check() ? 'locked' : '' }}" style="position:relative;overflow:hidden;">
           <div class="art-cat"><span style="color:#BF1319;font-size:10px;font-weight:800;">{{ $item->category->name_th ?? 'EXCLUSIVE' }}</span></div>
           <div class="excl-title">{{ $item->title }}</div>
-          <div class="excl-desc">{{ Str::limit(strip_tags($item->excerpt ?? $item->content), 120) }}</div>
+          <div class="excl-desc">{{ Str::limit(html_entity_decode(strip_tags($item->excerpt ?? $item->content)), 120) }}</div>
           
           @if(!auth()->check())
           <div class="lock-overlay">
             <span class="lock-overlay-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
             <div class="lock-overlay-text">เนื้อหาสำหรับสมาชิก TXEC</div>
             <div class="lock-overlay-sub">สมัครฟรีเพื่ออ่านบทความนี้</div>
-            <a href="{{ route('txec.register') }}" class="btn-unlock" onclick="event.stopPropagation()">สมัครสมาชิกฟรี</a>
+            <div style="display:flex; gap:8px; justify-content:center; width:100%; padding:0 10px; box-sizing:border-box;">
+              <a href="{{ route('login', ['redirect' => route('txec.article.detail', $item->frontend_slug)]) }}" class="btn-unlock" style="flex:1; text-align:center; background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:9px 10px;" onclick="event.stopPropagation()">เข้าสู่ระบบ</a>
+              <a href="{{ route('txec.register', ['redirect' => route('txec.article.detail', $item->frontend_slug)]) }}" class="btn-unlock" style="flex:1; text-align:center; padding:9px 10px; border:1.5px solid var(--red);" onclick="event.stopPropagation()">สมัครสมาชิก</a>
+            </div>
           </div>
           @endif
         </div>
@@ -380,7 +427,7 @@
             <span class="news-cat" style="color: inherit;">{{ $catName }}</span>
           </div>
           <div class="news-title">{{ $news->title }}</div>
-          <div class="news-desc">{{ Str::limit(strip_tags($news->excerpt ?? $news->content), 120) }}</div>
+          <div class="news-desc">{{ Str::limit(html_entity_decode(strip_tags($news->excerpt ?? $news->content)), 120) }}</div>
           @if($news->tags && $news->tags->isNotEmpty())
             <div class="art-tags" style="margin-top: 6px;">
               @foreach($news->tags as $tag)

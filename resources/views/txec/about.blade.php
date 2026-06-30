@@ -2,12 +2,18 @@
 
 @section('title', 'เกี่ยวกับเรา — TXEC')
 
+@section('styles')
+<style>
+  .grecaptcha-badge { visibility: hidden !important; }
+</style>
+@endsection
+
 @section('content')
   <!-- PAGE HERO -->
-  <section class="page-hero" id="what">
+  <section class="page-hero" id="what" style="padding-top: 40px;">
   <div class="container">
     <h1>เราเชื่อว่า <span class="accent">ความรู้ที่แบ่งปัน</span><br>คือเกราะที่แข็งแกร่งขึ้น</h1>
-    <p>TXEC ถูกสร้างขึ้นจากความเชื่อว่าไม่มีองค์กรใดควรเผชิญภัยคุกคามไซเบอร์เพียงลำพัง</p>
+    <p style="margin-left: 0; text-align: left;">TXEC ถูกสร้างขึ้นจากความเชื่อว่าไม่มีองค์กรใดควรเผชิญภัยคุกคามไซเบอร์เพียงลำพัง</p>
   </div>
 </section>
 
@@ -158,7 +164,7 @@
                 </svg>
               </div>
               <div>
-                <div class="info-label">โทรศัพท์</div>
+                <div class="info-label">PHONE</div>
                 <a href="tel:025112422">02-511-2422</a>
               </div>
             </div>
@@ -211,7 +217,7 @@
                 </svg>
               </div>
               <div>
-                <div class="info-label">ที่อยู่</div>
+                <div class="info-label">ADDRESS</div>
                 <span style="font-size:16px;color:var(--navy);font-weight:700;">เลขที่ 410/34 ซ.รัชดาภิเษก 24 เขตห้วยขวาง
                   กรุงเทพฯ 10310</span>
               </div>
@@ -228,9 +234,6 @@
               <div id="cf_error"
                 style="display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:13px;color:#991B1B;margin-bottom:16px;">
               </div>
-              <button type="submit" class="btn-submit" id="cf_btn">
-                ส่งข้อความหาเรา
-              </button>
             </form>
             <div class="form-success" id="formSuccess">
               <div class="check">✅</div>
@@ -269,26 +272,30 @@
 
       var formData = new FormData(form);
       
-      fetch('{{ route("txec.contact.submit", ["locale" => app()->getLocale() ?? "th"]) }}', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: formData
-      }).then(res => res.json()).then(data => {
-        if (!data.success) {
-          throw new Error(data.message || 'ส่งข้อมูลไม่สำเร็จ');
-        }
-        document.getElementById('contactForm').style.display = 'none';
-        var s = document.getElementById('formSuccess');
-        s.style.display = 'block';
-        s.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }).catch(function (error) {
-        btn.disabled = false;
-        btn.innerHTML = 'ส่งข้อความหาเรา →';
-        errEl.textContent = '⚠️ ' + (error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
-        errEl.style.display = 'block';
-      });
+      function sendContactRequest() {
+        fetch('{{ route("txec.contact.submit", ["locale" => app()->getLocale() ?? "th"]) }}', {
+          method: 'POST',
+          headers: {
+              'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          },
+          body: formData
+        }).then(res => res.json()).then(data => {
+          if (!data.success) {
+            throw new Error(data.message || 'ส่งข้อมูลไม่สำเร็จ');
+          }
+          document.getElementById('contactForm').style.display = 'none';
+          var s = document.getElementById('formSuccess');
+          s.style.display = 'block';
+          s.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }).catch(function (error) {
+          btn.disabled = false;
+          btn.innerHTML = 'ส่งข้อความหาเรา →';
+          errEl.textContent = '⚠️ ' + (error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง');
+          errEl.style.display = 'block';
+        });
+      }
+
+      sendContactRequest();
     }
 
     function resetForm() {

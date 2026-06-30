@@ -18,7 +18,7 @@
     <meta name="robots" content="index, follow">
     @endif
     
-    <!-- Open Graph -->
+    <!-- Open Graph (overrides layout defaults) -->
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $news->meta_title ?: $news->title }}">
     @if($news->meta_description)
@@ -27,11 +27,23 @@
     @if($news->use_og_image && $news->featured_image)
     <meta property="og:image" content="{{ asset('storage/'.$news->featured_image) }}">
     <meta property="og:image:secure_url" content="{{ asset('storage/'.$news->featured_image) }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ asset('storage/'.$news->featured_image) }}">
     @endif
     <meta property="og:type" content="article">
 @endsection
 
+@if($news->use_og_image && $news->featured_image)
+@section('og_image', asset('storage/'.$news->featured_image))
+@endif
+@if($news->meta_description)
+@section('og_description', $news->meta_description)
+@endif
+
 @section('styles')
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 <style>
   .article-header {
     background: var(--light-bg);
@@ -39,6 +51,11 @@
     border-bottom: 1px solid #e5e7eb;
     position: relative;
     overflow: hidden;
+  }
+  @media (max-width: 768px) {
+    .article-header {
+      padding: 40px 20px 24px;
+    }
   }
   .article-header::before {
     content: '';
@@ -72,6 +89,7 @@
   .article-meta {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 16px;
     margin-bottom: 24px;
     font-size: 14px;
@@ -89,12 +107,14 @@
     font-weight: 500;
   }
   .article-title {
-    font-size: 42px;
+    font-size: clamp(24px, 5vw, 42px);
     font-weight: 800;
     line-height: 1.35;
     margin-bottom: 40px;
     color: var(--navy);
     letter-spacing: -0.5px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
   .article-author {
     display: inline-flex;
@@ -134,8 +154,13 @@
 
   /* Content */
   .article-content-section {
-    padding: 64px 20px 80px;
+    padding: 0 48px;
     background: var(--white);
+  }
+  @media (max-width: 768px) {
+    .article-content-section {
+      padding: 0 20px;
+    }
   }
   .article-content {
     max-width: 800px;
@@ -144,20 +169,23 @@
     line-height: 1.8;
     color: var(--text);
   }
-  .article-content p {
-    margin-bottom: 24px;
+  /* ql-editor overrides for frontend display */
+  .article-content.ql-editor {
+    padding: 0;
+    min-height: auto;
+    overflow: visible;
+    border: none;
+    font-family: inherit;
   }
-  .article-content h2, .article-content h3 {
+  .article-content h1, .article-content h2, .article-content h3,
+  .article-content h4, .article-content h5, .article-content h6 {
     color: var(--navy);
-    margin-top: 48px;
-    margin-bottom: 16px;
     font-weight: 700;
+    line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
-  .article-content h2 { font-size: 28px; }
-  .article-content h3 { font-size: 22px; color: var(--red); }
   .article-content blockquote {
-    margin: 40px 0;
-    padding: 24px 32px;
     border-left: 4px solid var(--red);
     background: rgba(239, 68, 68, 0.05);
     font-size: 20px;
@@ -165,8 +193,49 @@
     color: var(--text);
     border-radius: 0 8px 8px 0;
   }
-  .article-content strong {
+  .article-content strong, .article-content b {
     color: var(--navy);
+    font-weight: 700;
+  }
+  .article-content ul {
+    list-style-type: disc;
+  }
+  .article-content ol {
+    list-style-type: decimal;
+  }
+  .article-content a {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+  .article-content a:hover {
+    color: var(--navy);
+  }
+  .article-content i, .article-content em {
+    font-style: italic;
+  }
+  .article-content u {
+    text-decoration: underline;
+  }
+  .article-content s, .article-content strike {
+    text-decoration: line-through;
+  }
+  .article-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 24px 0;
+  }
+  .article-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+  }
+  .article-content th, .article-content td {
+    border: 1px solid #e5e7eb;
+    padding: 12px;
+  }
+  .article-content th {
+    background: var(--light-bg);
     font-weight: 700;
   }
 
@@ -318,16 +387,46 @@
           </div>
         </div>
       </div>
+      
+      {{-- SHARE BUTTONS --}}
+      @php
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        $shareUrl = urlencode(url()->current());
+        $shareTitle = urlencode($news->title);
+      @endphp
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.05);">
+        @if(!isset($settings['share_facebook']) || $settings['share_facebook'] == '1')
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#1877f2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_twitter']) || $settings['share_twitter'] == '1')
+          <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#000000; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_linkedin']) || $settings['share_linkedin'] == '1')
+          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ $shareUrl }}&title={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#0a66c2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_line']) || $settings['share_line'] == '1')
+          <a href="https://social-plugins.line.me/lineit/share?url={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#00b900; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Line">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992zm-14.733 2.766h-3.414c-.31 0-.563-.254-.563-.563v-4.48c0-.31.254-.564.563-.564h3.414c.311 0 .564.254.564.564v.938c0 .31-.253.563-.564.563h-2.288v.688h2.288c.311 0 .564.254.564.564v.938c0 .31-.253.564-.564.564h.001zm5.244 0h-1.126c-.31 0-.564-.254-.564-.563v-4.48c0-.31.254-.564.564-.564h1.126c.311 0 .563.254.563.564v4.48c0 .309-.253.563-.563.563zm5.006 0h-1.077c-.15 0-.292-.06-.398-.168l-2.457-2.696v2.302c0 .31-.254.563-.564.563h-1.125c-.311 0-.564-.254-.564-.563v-4.48c0-.31.253-.564.564-.564h1.125c.15 0 .292.06.398.169l2.457 2.697v-2.303c0-.31.254-.564.564-.564h1.077c.31 0 .564.254.564.564v4.48c0 .309-.254.563-.564.563z"/></svg>
+          </a>
+        @endif
+        <button onclick="navigator.clipboard.writeText('{{ url()->current() }}'); const t=this.title; this.title='Copied!'; setTimeout(()=>{this.title=t},2000);" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#64748b; border:none; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Copy Link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- CONTENT -->
   <section class="article-content-section">
-    <div class="article-content">
+    <div class="article-content ql-editor">
       @if($news->featured_image)
-      <div style="margin-bottom: 40px; border-radius: 12px; overflow: hidden;">
-        <img src="{{ Storage::url($news->featured_image) }}" alt="{{ $news->title }}" style="width: 100%; height: auto; display: block;" />
-      </div>
+        <img src="{{ Storage::url($news->featured_image) }}" alt="{{ $news->title }}" style="width: 100%; height: auto; display: block; margin: 0; border-radius: 0;" />
       @endif
       {!! app()->getLocale() === 'en' && !empty($news->content_en) ? $news->content_en : $news->content !!}
     </div>
@@ -345,6 +444,19 @@
   @endif
 
   <section id="commentsSection" class="comments-section" style="{{ $isPopup ? 'display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; width:90%; max-width:600px; background:var(--white); border-radius:16px; box-shadow:0 20px 40px rgba(0,0,0,0.2); max-height:90vh; overflow-y:auto; padding:32px;' : 'padding: 60px 20px; background: var(--white); border-top: 1px solid #e5e7eb;' }}">
+  @if($isPopup)
+  <style>
+    @media (max-height: 700px), (max-width: 768px) {
+      #commentsSection {
+        top: 24px !important;
+        margin-top: 0 !important;
+        transform: translate(-50%, 0) !important;
+        max-height: calc(100vh - 48px) !important;
+        border-radius: 16px !important;
+      }
+    }
+  </style>
+  @endif
     @if($isPopup)
     <button id="closeCommentPopup" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-muted); line-height:1; padding:4px 8px; border-radius:4px;">&times;</button>
     @endif
@@ -429,19 +541,39 @@
       
       <div class="related-grid">
         @foreach($relatedNews as $related)
+        @php
+          $isExcl = $related->access_level === 'exclusive';
+          $link = ($isExcl && !auth()->check()) 
+                  ? route('txec.register', ['redirect' => route('txec.news.detail', $related->frontend_slug)]) 
+                  : route('txec.news.detail', $related->frontend_slug);
+        @endphp
         <div class="blog-card">
-          <div class="blog-card-img" style="background: url('{{ $related->featured_image ? Storage::url($related->featured_image) : '' }}') center/cover no-repeat; @if(!$related->featured_image) background: linear-gradient(135deg, var(--light-bg) 0%, #fff 100%); @endif">
-            @if(!$related->featured_image)
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-opacity="0.2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            @endif
-          </div>
-          <div class="blog-card-body">
-            <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category ? $related->category->name_th : '-' }}</div>
-            <a href="{{ route('txec.news.detail', $related->frontend_slug) }}" class="blog-card-title" style="text-decoration:none;">{{ $related->title }}</a>
-          </div>
+          <a href="{{ $link }}" style="text-decoration:none; display:contents;">
+            <div class="blog-card-img" style="position:relative; background: url('{{ $related->featured_image ? Storage::url($related->featured_image) : '' }}') center/cover no-repeat; @if(!$related->featured_image) background: linear-gradient(135deg, var(--light-bg) 0%, #fff 100%); @endif">
+              @if(!$related->featured_image)
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-opacity="0.2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              @endif
+              @if($isExcl)
+                <span style="position:absolute; top:12px; right:12px; background:rgba(0,0,0,0.6); color:#fff; font-size:11px; font-weight:700; padding:4px 8px; border-radius:4px; display:flex; align-items:center; gap:4px; backdrop-filter:blur(4px);">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  Members
+                </span>
+              @endif
+            </div>
+            <div class="blog-card-body">
+              <div class="blog-card-cat" style="color: var(--blue);">{{ $related->category ? $related->category->name_th : '-' }}</div>
+              <div class="blog-card-title" style="color:var(--navy);">
+                {{ $related->title }}
+              </div>
+            </div>
+          </a>
           <div class="blog-card-footer">
             <span class="blog-card-date">{{ $related->published_at ? $related->published_at->translatedFormat('d M Y') : 'N/A' }}</span>
-            <a href="{{ route('txec.news.detail', $related->frontend_slug) }}" class="blog-card-read">อ่านต่อ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+            @if($isExcl && !auth()->check())
+              <a href="{{ $link }}" class="blog-card-read" style="color:var(--red);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> เข้าสู่ระบบ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+            @else
+              <a href="{{ $link }}" class="blog-card-read">อ่านต่อ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px;"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+            @endif
           </div>
         </div>
         @endforeach

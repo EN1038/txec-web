@@ -1009,6 +1009,175 @@ body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 }
 
 .date-text {
+
+/* ─── Modern Table Design ─── */
+.table-wrap.modern-wrap {
+    overflow-x: auto;
+    background: transparent;
+    padding: 0;
+}
+.modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    margin-top: -8px;
+}
+.modern-table thead th {
+    background: transparent;
+    border: none;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.modern-table tbody tr {
+    background: var(--white);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    border-radius: 8px;
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+.modern-table tbody tr:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transform: translateY(-1px);
+    background: var(--white);
+}
+.modern-table tbody td {
+    padding: 14px 16px;
+    border: none;
+    border-top: 1px solid rgba(0,0,0,0.02);
+    border-bottom: 1px solid rgba(0,0,0,0.02);
+    vertical-align: middle;
+    font-size: 13.5px;
+    color: var(--text-main);
+}
+.modern-table tbody td:first-child {
+    border-left: 1px solid rgba(0,0,0,0.02);
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+.modern-table tbody td:last-child {
+    border-right: 1px solid rgba(0,0,0,0.02);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+/* Checkbox */
+.modern-checkbox {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    vertical-align: middle;
+}
+.modern-checkbox:checked {
+    background-color: var(--blue-600);
+    border-color: var(--blue-600);
+}
+.modern-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: 2px;
+    width: 4px; height: 8px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+/* Title Cell */
+.title-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.title-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background-color: #f3f4f6;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+}
+.title-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.title-text {
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
+}
+.title-slug {
+    font-size: 11px;
+    color: var(--text-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
+}
+
+/* Pills */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+.status-pill.published {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #a7f3d0;
+}
+.status-pill.draft {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fde68a;
+}
+.status-pill.archived {
+    background: #f3f4f6;
+    color: #4b5563;
+    border-color: #e5e7eb;
+}
+.status-pill svg {
+    width: 12px;
+    height: 12px;
+}
+
+.type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+}
+
+.date-text {
     font-size: 13px;
     color: var(--text-main);
     display: flex;
@@ -1017,4 +1186,71 @@ body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 .date-text .year {
     font-size: 11px;
     color: var(--text-sub);
+}
+
+/* Fix default Laravel Tailwind pagination in admin panel */
+nav[role="navigation"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+}
+nav[role="navigation"] svg {
+    width: 20px;
+    height: 20px;
+}
+nav[role="navigation"] p {
+    display: none; /* Hide default text, handled by .pagination-info */
+}
+nav[role="navigation"] > div:first-child {
+    display: none; /* Hide mobile prev/next block */
+}
+nav[role="navigation"] > div:last-child {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+nav[role="navigation"] span.relative.z-0.inline-flex {
+    display: flex;
+    align-items: stretch;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+nav[role="navigation"] span.relative.z-0.inline-flex a,
+nav[role="navigation"] span.relative.z-0.inline-flex span[aria-disabled] span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    margin-left: -1px;
+}
+nav[role="navigation"] span.relative.z-0.inline-flex span[aria-current="page"] span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    background: var(--navy);
+    color: #fff;
+    border: 1px solid var(--navy);
+    font-size: 14px;
+    margin-left: -1px;
+    z-index: 10;
+}
+nav[role="navigation"] span.relative.z-0.inline-flex > span:first-child *,
+nav[role="navigation"] span.relative.z-0.inline-flex > a:first-child {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+nav[role="navigation"] span.relative.z-0.inline-flex > span:last-child *,
+nav[role="navigation"] span.relative.z-0.inline-flex > a:last-child {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+nav[role="navigation"] span.relative.z-0.inline-flex a:hover {
+    background: #f8fafc;
 }

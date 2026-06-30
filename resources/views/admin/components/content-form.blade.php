@@ -100,13 +100,13 @@
     border: 2px dashed var(--border); border-radius: 12px;
     background: var(--bg-card); display: flex; flex-direction: column;
     align-items: center; justify-content: center; text-align: center;
-    height: 240px; color: var(--text-sub); cursor: pointer;
+    min-height: 240px; color: var(--text-sub); cursor: pointer;
     position: relative; overflow: hidden;
   }
   .cover-upload-box:hover { border-color: var(--blue-500); background: var(--blue-50); }
   [data-theme="dark"] .cover-upload-box:hover { background: rgba(59,130,246,0.1); }
-  .cover-upload-box input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .cover-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .cover-upload-box input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 10; }
+  .cover-preview { width: 100%; height: auto; display: none; object-fit: contain; }
   
   .google-preview-box {
     border: 1px solid var(--border); border-radius: 12px;
@@ -206,7 +206,7 @@
           </div>
           <div>
             <div style="font-weight:600;font-size:14px;margin-bottom:12px">เนื้อหาบทความ (ไทย)</div>
-            <div id="editor-container">{!! old('content', $article->content ?? '') !!}</div>
+            <div id="editor-container" style="white-space: pre-wrap;">{!! old('content', $article->content ?? '') !!}</div>
           </div>
         </div>
 
@@ -221,7 +221,7 @@
           </div>
           <div>
             <div style="font-weight:600;font-size:14px;margin-bottom:12px">เนื้อหาบทความ (English)</div>
-            <div id="editor-en-container">{!! old('content_en', $article->content_en ?? '') !!}</div>
+            <div id="editor-en-container" style="white-space: pre-wrap;">{!! old('content_en', $article->content_en ?? '') !!}</div>
           </div>
         </div>
       </div>
@@ -364,11 +364,17 @@
           </div>
           <div class="form-group">
             <label>Slug (URL) - Thai</label>
-            <input type="text" name="slug" id="slugInput" class="form-control" value="{{ old('slug', $article->slug ?? '') }}" placeholder="auto-generated-slug" style="background: var(--bg-card); cursor: text;">
+            <input type="text" name="slug" id="slugInput" class="form-control"
+              value="{{ old('slug', $article->slug ?? '') }}"
+              {{ (old('slug', $article->slug ?? '')) ? 'data-manual=1' : '' }}
+              placeholder="auto-generated-slug" style="background: var(--bg-card); cursor: text;">
           </div>
           <div class="form-group">
             <label>Slug (URL) - English</label>
-            <input type="text" name="slug_en" id="slugInputEn" class="form-control" value="{{ old('slug_en', $article->slug_en ?? '') }}" placeholder="auto-generated-slug-en" style="background: var(--bg-card); cursor: text;">
+            <input type="text" name="slug_en" id="slugInputEn" class="form-control"
+              value="{{ old('slug_en', $article->slug_en ?? '') }}"
+              {{ (old('slug_en', $article->slug_en ?? '')) ? 'data-manual=1' : '' }}
+              placeholder="auto-generated-slug-en" style="background: var(--bg-card); cursor: text;">
           </div>
         </div>
       </div>
@@ -489,7 +495,7 @@
       </div>
 
       {{-- Advanced Settings --}}
-      <div class="sidebar-section">
+      <div class="sidebar-section" style="display:none;">
         <div class="sidebar-header" onclick="toggleSection(this)">
           <div style="display:flex;align-items:center;gap:6px">
             <svg style="width:16px;color:var(--text-sub)" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
@@ -643,7 +649,7 @@ var quill = new Quill('#editor-container', {
   }
 });
 quill.on('text-change', function() {
-  document.getElementById('hiddenContent').value = quill.root.innerHTML;
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
   checkPublishList();
 });
 
@@ -661,7 +667,7 @@ var quillEn = new Quill('#editor-en-container', {
   }
 });
 quillEn.on('text-change', function() {
-  document.getElementById('hiddenContentEn').value = quillEn.root.innerHTML;
+  document.getElementById('hiddenContentEn').value = quillEn.root.innerHTML.replace(/  /g, ' &nbsp;');
 });
 
 function setLangMode(mode, el) {
@@ -687,7 +693,7 @@ function updateTitleEn(val) {
   document.getElementById('titleCountEn').textContent = val.length + '/60';
   const slugInputEn = document.getElementById('slugInputEn');
   if (!slugInputEn.dataset.manual) {
-    slugInputEn.value = val.toLowerCase().replace(/[^\u0E00-\u0E7Fa-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+    slugInputEn.value = val.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   }
 }
 
@@ -727,7 +733,7 @@ function updateTitle(val) {
   
   const slugInput = document.getElementById('slugInput');
   if (!slugInput.dataset.manual) {
-    slugInput.value = val.toLowerCase().replace(/[^\u0E00-\u0E7Fa-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+    slugInput.value = val.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     document.getElementById('gpSlug').textContent = slugInput.value || 'slug';
     document.getElementById('canonicalDefault').textContent = 'https://yoursite.com/article/' + (slugInput.value || 'slug');
   }
@@ -767,6 +773,7 @@ document.getElementById('slugInput').addEventListener('input', function() {
 });
 
 // If editing an existing article, mark slugs as manual so they don't get overwritten by title changes
+// (Also handled via inline data-manual attribute on the inputs themselves)
 window.addEventListener('DOMContentLoaded', function() {
   if (document.getElementById('slugInput').value) {
     document.getElementById('slugInput').dataset.manual = '1';
@@ -842,12 +849,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('fbPreviewImg').style.display = 'block';
   }
   // Fill initial content
-  document.getElementById('hiddenContent').value = quill.root.innerHTML;
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
 });
 
 document.getElementById('articleForm').addEventListener('submit', function(e) {
-  document.getElementById('hiddenContent').value = quill.root.innerHTML;
-  document.getElementById('hiddenContentEn').value = quillEn.root.innerHTML;
+  document.getElementById('hiddenContent').value = quill.root.innerHTML.replace(/  /g, ' &nbsp;');
+  document.getElementById('hiddenContentEn').value = quillEn.root.innerHTML.replace(/  /g, ' &nbsp;');
 });
 </script>
 @endsection

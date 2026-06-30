@@ -318,7 +318,7 @@
               <span class="input-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </span>
-              <input type="text" id="reset_otp" class="form-input" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required style="letter-spacing:4px; font-weight:bold; text-align:center; padding-left:16px !important;">
+              <input type="text" id="reset_otp" inputmode="numeric" autocomplete="one-time-code" class="form-input" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required style="letter-spacing:4px; font-weight:bold; text-align:center; padding-left:16px !important;" oninput="this.value=this.value.replace(/[^0-9]/g,''); this.setCustomValidity('');" oninvalid="this.setCustomValidity('โปรดกรอกรหัส OTP ให้ครบ 6 หลัก')">
             </div>
           </div>
 

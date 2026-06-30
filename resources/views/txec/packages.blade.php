@@ -523,7 +523,7 @@
   <!-- ══ CTA SECTION ══ -->
   <x-txec.cta-block title="พร้อมรับมือภัยคุกคามแล้วหรือยัง?"
     desc="ร่วมเป็นส่วนหนึ่งของเครือข่ายแลกเปลี่ยนข้อมูลภัยคุกคามเพื่อความมั่นคงขององค์กรคุณ" primaryUrl="/register"
-    primaryText="สมัครสมาชิกเลย" secondaryUrl="/contact" secondaryText="สอบถามข้อมูลเพิ่มเติม" class="reveal-init" />
+    primaryText="สมัครสมาชิกเลย" secondaryUrl="/about#contact" secondaryText="สอบถามข้อมูลเพิ่มเติม" class="reveal-init" />
 @endsection
 
 @section('scripts')

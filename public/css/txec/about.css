@@ -176,6 +176,8 @@
   .values-grid { grid-template-columns: 1fr; }
   .stat-cards { grid-template-columns: 1fr; }
   .stat-card.full { text-align: center; }
+  .stat-card.full .card-title { justify-content: center; }
+  .stat-card.full .card-desc { margin-left: auto; margin-right: auto; }
   .contact-info-items { align-items: center; text-align: center; }
   .contact-info-item { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
   .contact-form-card { padding: 32px 20px; }

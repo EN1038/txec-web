@@ -6,7 +6,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'ระบบจัดการ') — TXEC Admin</title>
   <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-  <link rel="stylesheet" href="{{ asset('css/admin/admin.css') }}?v=1.0">
+  <link rel="stylesheet" href="{{ asset('css/admin/admin.css') }}?v=1.1">
   @yield('styles')
   <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
 </head>
@@ -118,6 +118,13 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span class="nav-text">ประวัติการทำงาน</span>
+          </a>
+          <a href="{{ route('custom.admin.settings.index') }}" class="nav-item {{ request()->routeIs('custom.admin.settings.*') ? 'active' : '' }}">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="nav-text">ตั้งค่าเว็บไซต์</span>
           </a>
         </div>
       </div>

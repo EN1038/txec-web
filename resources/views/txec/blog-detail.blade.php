@@ -18,7 +18,7 @@
     <meta name="robots" content="index, follow">
     @endif
     
-    <!-- Open Graph -->
+    <!-- Open Graph (overrides layout defaults) -->
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $post->meta_title ?: $post->title }}">
     @if($post->meta_description)
@@ -27,11 +27,23 @@
     @if($post->use_og_image && $post->featured_image)
     <meta property="og:image" content="{{ asset('storage/'.$post->featured_image) }}">
     <meta property="og:image:secure_url" content="{{ asset('storage/'.$post->featured_image) }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ asset('storage/'.$post->featured_image) }}">
     @endif
     <meta property="og:type" content="article">
 @endsection
 
+@if($post->use_og_image && $post->featured_image)
+@section('og_image', asset('storage/'.$post->featured_image))
+@endif
+@if($post->meta_description)
+@section('og_description', $post->meta_description)
+@endif
+
 @section('styles')
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 <style>
   /* ── LAYOUT ── */
   .page-wrap{background:#FAFAFA;min-height:100vh;max-width:1200px;margin:0 auto;}
@@ -63,7 +75,7 @@
   .chip-talk{background:#DBEAFE;color:#1d4ed8;}
   .meta-date{font-size:13px;color:var(--text-muted);}
   .meta-dot{color:#D1D5DB;}
-  .article-title{font-size:32px;font-weight:800;color:var(--text);line-height:1.3;margin-bottom:18px;}
+  .article-title{font-size:clamp(24px, 5vw, 32px);font-weight:800;color:var(--text);line-height:1.3;margin-bottom:18px;word-break:break-word;overflow-wrap:anywhere;}
   .article-sub{font-size:16px;color:var(--text-muted);line-height:1.7;margin-bottom:20px;}
 
   .author-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB;margin-bottom:28px;}
@@ -81,7 +93,26 @@
   @media(max-width:640px){.stats-strip{grid-template-columns:repeat(2,1fr);}}
 
   .section-body{font-size:16px;color:#374151;line-height:1.8;margin-bottom:32px;}
-  .section-body h2, .main-col > h2{font-size:20px;font-weight:800;color:var(--navy);margin:32px 0 16px;padding-bottom:10px;border-bottom:2px solid #E5E7EB;}
+  .section-body h2, .main-col > h2{font-size:clamp(18px, 3vw, 20px);font-weight:800;color:var(--navy);padding-bottom:10px;border-bottom:2px solid #E5E7EB;word-break:break-word;overflow-wrap:anywhere;line-height:1.4;}
+  .section-body strong, .section-body b { font-weight: 700; color: var(--navy); }
+  .section-body ul { list-style-type: disc; }
+  .section-body ol { list-style-type: decimal; }
+  .section-body a { color: var(--blue, #2563EB); text-decoration: underline; }
+  .section-body a:hover { color: var(--navy); }
+  .section-body i, .section-body em { font-style: italic; }
+  .section-body u { text-decoration: underline; }
+  .section-body s, .section-body strike { text-decoration: line-through; }
+  .section-body h1, .section-body h3, .section-body h4, .section-body h5, .section-body h6 { color: var(--navy); font-weight: 700; word-break: break-word; overflow-wrap: anywhere; line-height: 1.4; }
+  .section-body table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+  .section-body th, .section-body td { border: 1px solid #e5e7eb; padding: 12px; }
+  .section-body th { background: #FAFAFA; font-weight: 700; }
+  .section-body .ql-editor {
+    padding: 0;
+    min-height: auto;
+    overflow: visible;
+    border: none;
+    font-family: inherit;
+  }
 
   /* ── EVENT INFO STRIP (ย้ายจาก sidebar มาอยู่ฝั่งซ้าย) ── */
   .event-info-strip{background:#fff;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;margin-bottom:32px;box-shadow:0 2px 12px rgba(0,0,0,.02);}
@@ -92,7 +123,7 @@
   .event-info-strip .ei-val{font-size:14px;font-weight:700;color:var(--text);}
   @media(max-width:768px){.event-info-strip .ei-inner{grid-template-columns:repeat(2,1fr);}}
   @media(max-width:480px){.event-info-strip .ei-inner{grid-template-columns:1fr;}}
-  .section-body p{margin-bottom:16px;}
+
   .section-body img{max-width:100%;border-radius:8px;margin:16px 0;}
 
   /* ── AGENDA TIMELINE (สวยขึ้น เล็กน้อย) ── */
@@ -111,7 +142,7 @@
   .a-desc{font-size:14px;color:#6B7280;line-height:1.6;}
 
   /* Speaker card */
-  .speaker-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px;display:flex;gap:20px;align-items:flex-start;margin:16px 0 32px;box-shadow:0 4px 20px rgba(0,0,0,0.02);}
+  .speaker-card{background:#fff;border:1px solid #E5E7EB;border-radius:14px;padding:24px;display:flex;gap:20px;align-items:flex-start;margin-bottom:12px;box-shadow:0 4px 20px rgba(0,0,0,0.02);}
   .sp-photo{width:72px;height:72px;border-radius:50%;background:#F3F4F6;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--navy);border:3px solid #fff;box-shadow:0 4px 14px rgba(25,44,132,.08);}
   .sp-photo img{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;}
   .sp-tag{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--blue2);display:block;margin-bottom:6px;}
@@ -143,7 +174,9 @@
   .ei-label{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
   .ei-val{font-size:14px;font-weight:700;color:var(--text);}
 
-  .material-list{padding:0;}
+  .material-list{padding:0; max-height:365px; overflow-y:auto; padding-right:4px;}
+  .material-list::-webkit-scrollbar { width: 4px; }
+  .material-list::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 4px; }
   .material-item{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #F3F4F6;transition:background .12s;}
   .material-item:last-child{border-bottom:none;}
   .material-item:hover{background:#F9FAFB;}
@@ -154,11 +187,11 @@
   .mat-info{flex:1;min-width:0;}
   .mat-name{font-size:14px;font-weight:700;color:var(--text);line-height:1.3;margin-bottom:4px;}
   .mat-meta{font-size:12px;color:#9CA3AF;}
-  .mat-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:all .15s;}
-  .mat-btn.watch{background:var(--navy);color:#fff;}
-  .mat-btn.watch:hover{background:#142269;}
-  .mat-btn.dl{background:#F9FAFB;color:var(--navy);border:1px solid #E5E7EB;}
-  .mat-btn.dl:hover{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .mat-btn{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:all .15s;min-width:90px;box-sizing:border-box;}
+  .mat-btn.watch{background:#DC2626;color:#fff;border:1px solid #DC2626;}
+  .mat-btn.watch:hover{background:#B91C1C;border-color:#B91C1C;}
+  .mat-btn.dl{background:var(--navy);color:#fff;border:1px solid var(--navy);}
+  .mat-btn.dl:hover{background:#142269;border-color:#142269;}
 
   .related-list{padding:0 20px 8px;}
   .related-item{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid #F3F4F6;text-decoration:none;transition:opacity .15s;}
@@ -237,8 +270,8 @@
     <div class="main-col">
 
       @if(!$post->youtube_url && $post->featured_image)
-      <div style="margin-bottom:32px;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);">
-        <img src="{{ Storage::url($post->featured_image) }}" style="width:100%;height:auto;display:block;">
+      <div style="margin-bottom: 24px; border-radius: 16px; overflow: hidden;">
+        <img src="{{ Storage::url($post->featured_image) }}" style="width: 100%; height: auto; display: block;">
       </div>
       @endif
 
@@ -284,12 +317,44 @@
             @endif
           </div>
           <div class="author-role">
-            @if($post->cmsAuthor) ผู้เขียนบทความ / วิทยากร
+            @if($post->cmsAuthor) ผู้ประกาศกิจกรรม
             @else {{ ($post->author && $post->author->position) ? $post->author->position : 'SOSECURE & พันธมิตรร่วม' }}
             @endif
           </div>
         </div>
 
+      </div>
+      
+      {{-- SHARE BUTTONS --}}
+      @php
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        $shareUrl = urlencode(url()->current());
+        $shareTitle = urlencode($post->title);
+      @endphp
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;">
+        @if(!isset($settings['share_facebook']) || $settings['share_facebook'] == '1')
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#1877f2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Facebook">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_twitter']) || $settings['share_twitter'] == '1')
+          <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#000000; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_linkedin']) || $settings['share_linkedin'] == '1')
+          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ $shareUrl }}&title={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#0a66c2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/></svg>
+          </a>
+        @endif
+        @if(!isset($settings['share_line']) || $settings['share_line'] == '1')
+          <a href="https://social-plugins.line.me/lineit/share?url={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#00b900; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Line">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992zm-14.733 2.766h-3.414c-.31 0-.563-.254-.563-.563v-4.48c0-.31.254-.564.563-.564h3.414c.311 0 .564.254.564.564v.938c0 .31-.253.563-.564.563h-2.288v.688h2.288c.311 0 .564.254.564.564v.938c0 .31-.253.564-.564.564h.001zm5.244 0h-1.126c-.31 0-.564-.254-.564-.563v-4.48c0-.31.254-.564.564-.564h1.126c.311 0 .563.254.563.564v4.48c0 .309-.253.563-.563.563zm5.006 0h-1.077c-.15 0-.292-.06-.398-.168l-2.457-2.696v2.302c0 .31-.254.563-.564.563h-1.125c-.311 0-.564-.254-.564-.563v-4.48c0-.31.253-.564.564-.564h1.125c.15 0 .292.06.398.169l2.457 2.697v-2.303c0-.31.254-.564.564-.564h1.077c.31 0 .564.254.564.564v4.48c0 .309-.254.563-.564.563z"/></svg>
+          </a>
+        @endif
+        <button onclick="navigator.clipboard.writeText('{{ url()->current() }}'); const t=this.title; this.title='Copied!'; setTimeout(()=>{this.title=t},2000);" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#64748b; border:none; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Copy Link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
       </div>
 
       @php
@@ -316,7 +381,7 @@
         
         $speakerIds = $post->cms_author_ids ?? [];
         if (!is_array($speakerIds)) $speakerIds = [];
-        $speakerCount = count($speakerIds) + ($post->cmsAuthor ? 1 : 0);
+        $speakerCount = count($speakerIds);
       @endphp
       <div class="stats-strip">
         <div class="stat-item">
@@ -341,8 +406,8 @@
 
       <div class="section-body">
         <h2>เกี่ยวกับงานนี้</h2>
-        <div style="line-height: 1.8;">
-            {!! nl2br($post->content) !!}
+        <div class="ql-editor" style="line-height: 1.8;">
+            {!! $post->content !!}
         </div>
 
         <!-- Timestamps -->
@@ -383,9 +448,6 @@
 
       @php
         $allSpeakers = collect();
-        if ($post->cmsAuthor) {
-          $allSpeakers->push($post->cmsAuthor);
-        }
         if (!empty($post->cms_author_ids) && is_array($post->cms_author_ids)) {
           $extraSpeakers = \App\Models\Author::whereIn('id', $post->cms_author_ids)->get();
           $allSpeakers = $allSpeakers->merge($extraSpeakers)->unique('id');
@@ -399,7 +461,6 @@
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           </div>
           <div class="sp-info">
-            <span class="sp-tag">วิทยากรบรรยาย</span>
             <div class="sp-name">
               @if($speaker->link)
                 <a href="{{ $speaker->link }}" target="_blank" style="color:inherit;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">{{ $speaker->name }}</a>
@@ -441,6 +502,39 @@
                 <div class="ei-val">{{ $post->event_date ? $post->event_date->translatedFormat('d F Y') : 'TBA' }}</div>
               </div>
             </div>
+            
+            @php
+              $timeString = '';
+              if(!empty($post->agenda_json) && is_array($post->agenda_json)) {
+                  $times = array_filter(array_column($post->agenda_json, 'time'));
+                  if(count($times) > 0) {
+                      $firstTime = reset($times);
+                      $lastTime = end($times);
+                      $firstParts = explode('-', $firstTime);
+                      $lastParts = explode('-', $lastTime);
+                      $startTime = trim($firstParts[0]);
+                      $endTime = trim(end($lastParts));
+                      if($startTime && $endTime && $startTime !== $endTime) {
+                          $timeString = $startTime . ' - ' . $endTime . ' น.';
+                      } elseif($startTime) {
+                          $timeString = $startTime . ' น.';
+                      }
+                  }
+              }
+            @endphp
+            
+            @if($timeString)
+            <div class="ei-item">
+              <div class="ei-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <div>
+                <div class="ei-label">เวลา</div>
+                <div class="ei-val">{{ $timeString }}</div>
+              </div>
+            </div>
+            @endif
+
             @if($post->event_location)
             <div class="ei-item">
               <div class="ei-icon">
@@ -524,11 +618,11 @@
                     @endif
                   </div>
                   @if($isLocked)
-                    <a href="{{ route('txec.register', ['locale' => app()->getLocale()]) }}" class="mat-btn dl" style="background:#F3F4F6;color:#9CA3AF;border-color:#E5E7EB;">
+                    <a href="{{ route('txec.register', ['locale' => app()->getLocale(), 'redirect' => url()->current()]) }}" class="mat-btn dl" style="background:#F3F4F6;color:#9CA3AF;border-color:#E5E7EB;">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                     </a>
                   @else
-                    <a href="{{ route('txec.download', ['locale' => app()->getLocale(), 'url' => $res['url']]) }}" class="mat-btn dl">ดาวน์โหลด</a>
+                    <a href="{{ route('txec.download', ['locale' => app()->getLocale(), 'url' => $res['url'], 'name' => $res['name'] ?? '']) }}" class="mat-btn dl">ดาวน์โหลด</a>
                   @endif
                 </div>
               @endforeach
@@ -544,8 +638,14 @@
         <div class="sidebar-card-body">
           <div class="related-list">
             @foreach($relatedPosts as $related)
-            <a href="{{ route('txec.blog.detail', ['locale'=>app()->getLocale(), 'id'=>$related->frontend_slug]) }}" class="related-item">
-              <div class="rel-thumb">
+            @php
+              $isExcl = $related->access_level === 'exclusive';
+              $link = ($isExcl && !auth()->check()) 
+                      ? route('txec.register', ['locale'=>app()->getLocale(), 'redirect' => route('txec.blog.detail', ['locale'=>app()->getLocale(), 'id'=>$related->frontend_slug])])
+                      : route('txec.blog.detail', ['locale'=>app()->getLocale(), 'id'=>$related->frontend_slug]);
+            @endphp
+            <a href="{{ $link }}" class="related-item">
+              <div class="rel-thumb" style="position:relative;">
                 @if($related->featured_image)
                   <img src="{{ Storage::url($related->featured_image) }}" alt="{{ $related->title }}">
                 @else
@@ -553,9 +653,21 @@
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                   </div>
                 @endif
+                @if($isExcl)
+                  <div style="position:absolute; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; color:#fff;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  </div>
+                @endif
               </div>
               <div class="rel-info">
-                <div class="rel-title">{{ $related->title }}</div>
+                <div class="rel-title">
+                  {{ $related->title }}
+                  @if($isExcl)
+                    <span style="color:var(--red); margin-left:4px; display:inline-flex; align-items:center; vertical-align:middle;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </span>
+                  @endif
+                </div>
                 <div class="rel-meta">{{ $related->event_date ? $related->event_date->translatedFormat('d M y') : 'TBA' }}</div>
               </div>
             </a>

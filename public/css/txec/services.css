@@ -14,7 +14,7 @@
     padding: 6px 20px 6px 8px; font-size: 14px;
 }
 .section-header-flex .step-chip .step-num { width: 32px; height: 32px; font-size: 16px; }
-.base-section { background: #fcfdfe; padding: 100px 0; border-bottom: 1px solid #f1f5f9; }
+.base-section { background: #fcfdfe; padding: 50px 0; border-bottom: 1px solid #f1f5f9; }
 .base-chip { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; }
 .base-chip .step-num { background: #059669; }
 
@@ -61,7 +61,7 @@
 .reveal-visible { opacity: 1; transform: translateY(0); }
 
 /* --- Background Accents --- */
-.step-section { position: relative; padding: 100px 0; overflow: hidden; }
+.step-section { position: relative; padding: 50px 0; overflow: hidden; }
 .step-section::before {
     content: ''; position: absolute; width: 400px; height: 400px; 
     border-radius: 50%; filter: blur(100px); opacity: 0.05; z-index: 0; pointer-events: none;

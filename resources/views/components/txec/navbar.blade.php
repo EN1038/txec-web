@@ -15,7 +15,7 @@
             $enUrl = $currentRoute ? route($currentRoute, array_merge($routeParams, ['locale' => 'en'])) : url('/en');
             $currentLocale = app()->getLocale();
         @endphp
-        @if(in_array($currentRoute, ['txec.articles', 'txec.article.detail', 'txec.blog', 'txec.blog.detail']))
+        @if(false && in_array($currentRoute, ['txec.articles', 'txec.article.detail', 'txec.blog', 'txec.blog.detail']))
         <style>
             @media (max-width: 768px) { .lang-switcher { display: none !important; } }
         </style>

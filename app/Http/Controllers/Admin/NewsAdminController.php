@@ -61,8 +61,10 @@ class NewsAdminController extends Controller
             'cms_author_id' => 'nullable|exists:authors,id',
         ]);
 
-        $slug = $validated['slug'] ?: Str::slug($request->title) ?: Str::random(8);
-        $slug_en = $validated['slug_en'] ?? ($validated['title_en'] ? Str::slug($validated['title_en']) : null);
+        $titleSlug = trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $request->title), '-');
+        $slug = $validated['slug'] ?: ($titleSlug ?: Str::random(8));
+        $titleEnSlug = !empty($validated['title_en']) ? trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $validated['title_en']), '-') : null;
+        $slug_en = $validated['slug_en'] ?? $titleEnSlug;
 
         $imagePath = null;
         if ($request->hasFile('featured_image')) {
@@ -157,8 +159,10 @@ class NewsAdminController extends Controller
             'cms_author_id' => 'nullable|exists:authors,id',
         ]);
 
-        $slug = $validated['slug'] ?: Str::slug($request->title);
-        $slug_en = $validated['slug_en'] ?? ($validated['title_en'] ? Str::slug($validated['title_en']) : null);
+        $titleSlug = trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $request->title), '-');
+        $slug = $validated['slug'] ?: ($titleSlug ?: ($article->slug ?: Str::random(8)));
+        $titleEnSlug = !empty($validated['title_en']) ? trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $validated['title_en']), '-') : null;
+        $slug_en = $validated['slug_en'] ?? $titleEnSlug;
 
         $imagePath = $article->featured_image;
         if ($request->hasFile('featured_image')) {

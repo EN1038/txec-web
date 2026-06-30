@@ -116,6 +116,9 @@ document.getElementById('forgotForm').addEventListener('submit', function() {
   btn.disabled = true;
   btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> กำลังส่ง...';
 });
+window.addEventListener('pageshow', function() {
+  document.getElementById('forgotForm').reset();
+});
 </script>
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 @endsection

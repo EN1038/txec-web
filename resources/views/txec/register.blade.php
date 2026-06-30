@@ -5,6 +5,7 @@
 @section('styles')
   <link rel="stylesheet" href="{{ asset('css/txec/register.css') }}">
   <style>
+    .grecaptcha-badge { visibility: hidden !important; }
     /* ── BASE SERVICES ── */
     .base-grid {
       display: grid;
@@ -120,7 +121,7 @@
       <div class="sec-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> สิทธิพื้นฐาน — สมาชิกทุกคนได้รับทันที</div>
       <div class="base-banner" style="background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:20px 24px;margin-bottom:32px;">
         <div class="base-banner-title" style="font-size:13px;font-weight:800;color:#065F46;margin-bottom:12px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg> สมาชิกทุกระดับได้รับบริการพื้นฐานเหล่านี้โดยไม่ต้องเลือก</div>
-        <div class="base-grid">
+        <div class="reg-base-grid">
           <div class="base-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Common IOC / MISP</div>
           <div class="base-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ข่าวสาร Global Threat</div>
           <div class="base-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Monthly Summary Report</div>
@@ -172,7 +173,9 @@
       <div class="sec-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg> โควต้าตามแพ็คเกจ</div>
       <p style="font-size:14px;color:#6B7280;margin-bottom:20px;">เลื่อนดูแต่ละแพ็คเกจ — เลือกจำนวนบริการจาก Step ตามโควต้าที่กำหนด</p>
       <div class="pkg-carousel-wrap">
-        <button class="carousel-arrow prev" id="pkg-prev" onclick="pkgSlide(-1)" aria-label="Previous">&#8249;</button>
+        <button class="carousel-arrow prev" id="pkg-prev" onclick="pkgSlide(-1)" aria-label="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
         <div class="pkg-carousel">
           <div class="pkg-track" id="pkg-track">
             @foreach($packages as $pkg)
@@ -269,7 +272,9 @@
             @endforeach
           </div>
         </div>
-        <button class="carousel-arrow next" id="pkg-next" onclick="pkgSlide(1)" aria-label="Next">&#8250;</button>
+        <button class="carousel-arrow next" id="pkg-next" onclick="pkgSlide(1)" aria-label="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
       </div>
       <div class="carousel-nav" id="pkg-nav">
         @foreach($packages as $index => $pkg)
@@ -366,7 +371,7 @@
                   @if($field->type === 'textarea')
                     <textarea id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" {{ $field->is_required ? 'required' : '' }}>{{ $value }}</textarea>
                   @elseif($field->type === 'select')
-                    <select id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" {{ $field->is_required ? 'required' : '' }}>
+                    <select id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" {{ $field->is_required ? 'required' : '' }} style="box-sizing: border-box; width: 100%; display: block;">
                       <option value="" disabled {{ !$value ? 'selected' : '' }}>-- เลือก --</option>
                       @foreach(array_map('trim', preg_split('/\r\n|\r|\n/', $field->options ?? '')) as $opt)
                         @if($opt)
@@ -392,7 +397,10 @@
                       @endforeach
                     </div>
                   @else
-                    <input type="{{ $field->type === 'email' ? 'email' : ($field->type === 'tel' ? 'tel' : ($field->type === 'date' ? 'date' : 'text')) }}" id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" value="{{ $value }}" placeholder="{{ $ph }}" {{ $field->is_required ? 'required' : '' }}>
+                    @php
+                      $isPhone = $field->type === 'tel' || stripos($field->name, 'phone') !== false || stripos($field->name, 'tel') !== false;
+                    @endphp
+                    <input type="{{ $field->type === 'email' ? 'email' : ($isPhone ? 'tel' : ($field->type === 'date' ? 'date' : 'text')) }}" id="cf_{{ $field->name }}" name="custom_fields[{{ $field->name }}]" value="{{ $value }}" placeholder="{{ $ph }}" {{ $field->is_required ? 'required' : '' }} {!! $isPhone ? 'maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,\'\')"' : '' !!} style="box-sizing: border-box; width: 100%; display: block;">
                   @endif
                 </div>
               @endif
@@ -422,7 +430,7 @@
 
         {{-- PDPA --}}
         <div class="pdpa-box">
-          <p>ข้อมูลที่กรอกจะถูกใช้เพื่อประกอบการจัดทำข้อเสนอและติดต่อกลับโดยทีมงาน TXEC by SOSECURE เท่านั้น ข้อมูลของท่านจะถูกเก็บรักษาอย่างปลอดภัยตาม <a href="#">นโยบายความเป็นส่วนตัว</a> และ พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</p>
+          <p>ข้อมูลที่กรอกจะถูกใช้เพื่อประกอบการจัดทำข้อเสนอและติดต่อกลับโดยทีมงาน TXEC by SOSECURE เท่านั้น ข้อมูลของท่านจะถูกเก็บรักษาอย่างปลอดภัยตาม <a href="{{ route('txec.privacy', app()->getLocale() ?? 'th') }}" target="_blank">นโยบายความเป็นส่วนตัว</a> และ พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล (PDPA)</p>
           <div class="pdpa-consent">
             <input type="checkbox" id="pdpa" name="consent" value="yes" required>
             <label for="pdpa">ข้าพเจ้ายินยอมให้ TXEC by SOSECURE เก็บรวบรวมและใช้ข้อมูลส่วนบุคคลเพื่อวัตถุประสงค์ดังกล่าว <span class="req">*</span></label>
@@ -432,7 +440,8 @@
         {{-- Submit --}}
         <div class="submit-row">
           <button type="submit" class="btn-submit" id="submitBtn">สมัครสมาชิก TXEC</button>
-          <p class="submit-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> ข้อมูลของคุณปลอดภัย • ทีมงานจะติดต่อกลับภายใน 1 วันทำการ</p>
+          <div style="font-size:11px; color:#9CA3AF; text-align:center; margin-top:8px;">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" style="color:#9CA3AF;text-decoration:underline;">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" style="color:#9CA3AF;text-decoration:underline;">Terms of Service</a> apply.</div>
+          <p class="submit-note" style="margin-top:8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px; margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> ข้อมูลของคุณปลอดภัย • ทีมงานจะติดต่อกลับภายใน 1 วันทำการ</p>
         </div>
 
       </form>
@@ -472,7 +481,7 @@
     </div>
 
     <form id="otpForm">
-      <input type="text" id="otpInput" maxlength="6" pattern="\d{6}" required placeholder="000000" style="width:100%;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border:2px solid #E5E7EB;border-radius:8px;margin-bottom:16px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='#E5E7EB'" oninvalid="this.setCustomValidity('โปรดกรอกจำนวนให้ครบ')" oninput="this.setCustomValidity('')">
+      <input type="text" inputmode="numeric" autocomplete="one-time-code" id="otpInput" maxlength="6" pattern="\d{6}" required placeholder="000000" style="width:100%;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border:2px solid #E5E7EB;border-radius:8px;margin-bottom:16px;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='#E5E7EB'" oninvalid="this.setCustomValidity('โปรดกรอกจำนวนให้ครบ')" oninput="this.value=this.value.replace(/[^0-9]/g,''); this.setCustomValidity('');">
       <div id="otpErrorMsg" style="color:#EF4444;font-size:13px;margin-bottom:16px;display:none;">รหัส OTP ไม่ถูกต้อง กรุณาลองใหม่</div>
       
       <button type="submit" id="btnVerifyOtp" style="width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:16px;margin-bottom:16px;transition:background 0.2s;">
@@ -488,6 +497,9 @@
 @endsection
 
 @section('scripts')
+@if(!empty(config('services.recaptcha.site_key')))
+<script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
+@endif
 <script>
 /* ── PACKAGE CAROUSEL ── */
 (function() {
@@ -635,109 +647,122 @@ document.addEventListener('DOMContentLoaded', function() {
       var selectedPkg = document.querySelector('input[name="selected_pkg"]:checked');
       if (selectedPkg) formData.append('package', selectedPkg.value);
 
-      fetch('{{ route('txec.register.submit', ['locale' => app()->getLocale()]) }}', {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'X-CSRF-TOKEN': formData.get('_token') || ''
-        },
-        body: formData
-      }).then(function(res) {
-        return res.json().then(function(data) { return { status: res.status, data: data }; });
-      }).then(function(result) {
-        if (result.status === 422 && result.data.errors) {
-          // แสดง validation errors
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
-          var errorMessages = [];
-          Object.entries(result.data.errors).forEach(function([field, messages]) {
-            errorMessages.push(messages[0]);
-            var searchField = field;
-            if (field.includes('.')) {
-              var parts = field.split('.');
-              searchField = parts[0] + '[' + parts.slice(1).join('][') + ']';
-            }
-            
-            var targetInputs = [];
-            var mainInput = form.querySelector('[name="' + searchField + '"]');
-            if (mainInput) targetInputs.push(mainInput);
-            
-            // If it's a password mismatch error, also highlight password_confirmation
-            if (field === 'password' && messages[0].includes('ไม่ตรงกัน')) {
-                var confirmInput = form.querySelector('[name="password_confirmation"]');
-                if (confirmInput) targetInputs.push(confirmInput);
-            }
-
-            targetInputs.forEach(function(input) {
-              input.classList.add('input-error');
-              var errEl = document.createElement('div');
-              errEl.className = 'field-error';
-              errEl.textContent = messages[0];
-              // If it's a radio/checkbox group, we might want to append to the parent
-              if (input.type === 'radio' || input.type === 'checkbox') {
-                  input.closest('.form-group') ? input.closest('.form-group').appendChild(errEl) : input.parentNode.appendChild(errEl);
-              } else {
-                  input.parentNode.appendChild(errEl);
-              }
-            });
-          });
-          // Scroll to first error
-          var firstError = form.querySelector('.input-error');
-          if (firstError) {
-              firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          } else {
-              if (typeof Swal !== 'undefined') {
-                  Swal.fire({
-                      toast: true, position: 'top-end', icon: 'error',
-                      title: 'พบข้อผิดพลาด', html: errorMessages.join('<br>'),
-                      showConfirmButton: false, timer: 6000, timerProgressBar: true
-                  });
-              } else {
-                  alert("พบข้อผิดพลาด:\n" + errorMessages.join("\n"));
-              }
-          }
-        } else if (result.data.success) {
-          if (result.data.require_otp) {
-              // แสดง OTP Modal
+      function sendRegisterRequest() {
+          fetch('{{ route('txec.register.submit', ['locale' => app()->getLocale()]) }}', {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'X-CSRF-TOKEN': formData.get('_token') || ''
+            },
+            body: formData
+          }).then(function(res) {
+            return res.json().then(function(data) { return { status: res.status, data: data }; });
+          }).then(function(result) {
+            if (result.status === 422 && result.data.errors) {
+              // แสดง validation errors
               submitBtn.disabled = false;
-              submitBtn.innerHTML = 'สมัครสมาชิก TXEC'; // คืนค่าปุ่ม
-              document.getElementById('otpOverlay').style.display = 'block';
-              document.getElementById('otpModal').style.display = 'block';
-              document.getElementById('otpInput').focus();
-              
-              if (result.data.ref) {
-                  document.getElementById('otpRefCode').textContent = result.data.ref;
-                  document.getElementById('otpRefDisplay').style.display = 'block';
+              submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
+              var errorMessages = [];
+              Object.entries(result.data.errors).forEach(function([field, messages]) {
+                errorMessages.push(messages[0]);
+                var searchField = field;
+                if (field.includes('.')) {
+                  var parts = field.split('.');
+                  searchField = parts[0] + '[' + parts.slice(1).join('][') + ']';
+                }
+                
+                var targetInputs = [];
+                var mainInput = form.querySelector('[name="' + searchField + '"]');
+                if (mainInput) targetInputs.push(mainInput);
+                
+                // If it's a password mismatch error, also highlight password_confirmation
+                if (field === 'password' && messages[0].includes('ไม่ตรงกัน')) {
+                    var confirmInput = form.querySelector('[name="password_confirmation"]');
+                    if (confirmInput) targetInputs.push(confirmInput);
+                }
+
+                targetInputs.forEach(function(input) {
+                  input.classList.add('input-error');
+                  var errEl = document.createElement('div');
+                  errEl.className = 'field-error';
+                  errEl.textContent = messages[0];
+                  // If it's a radio/checkbox group, we might want to append to the parent
+                  if (input.type === 'radio' || input.type === 'checkbox') {
+                      input.closest('.form-group') ? input.closest('.form-group').appendChild(errEl) : input.parentNode.appendChild(errEl);
+                  } else {
+                      input.parentNode.appendChild(errEl);
+                  }
+                });
+              });
+              // Scroll to first error
+              var firstError = form.querySelector('.input-error');
+              if (firstError) {
+                  firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              } else {
+                  if (typeof Swal !== 'undefined') {
+                      Swal.fire({
+                          toast: true, position: 'top-end', icon: 'error',
+                          title: 'พบข้อผิดพลาด', html: errorMessages.join('<br>'),
+                          showConfirmButton: false, timer: 6000, timerProgressBar: true
+                      });
+                  } else {
+                      alert("พบข้อผิดพลาด:\n" + errorMessages.join("\n"));
+                  }
               }
-              
-              // เริ่มจับเวลา 5 นาที (300 วินาที)
-              if (typeof startOtpTimer === 'function') startOtpTimer(300);
-          } else if (result.data.redirect) {
-              window.location.href = result.data.redirect;
-          } else {
-              form.style.display = 'none';
-              successMsg.style.display = 'block';
-              window.scrollTo({ top: successMsg.offsetTop - 150, behavior: 'smooth' });
-          }
-        } else {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
-          if (typeof Swal !== 'undefined') {
-              Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'ผิดพลาด', text: result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
-          } else {
-              alert(result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
-          }
-        }
-      }).catch(function(err) {
-        console.error('Error:', err);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การเชื่อมต่อขัดข้อง', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
-        } else {
-            alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่');
-        }
-      });
+            } else if (result.data.success) {
+              if (result.data.require_otp) {
+                  // แสดง OTP Modal
+                  submitBtn.disabled = false;
+                  submitBtn.innerHTML = 'สมัครสมาชิก TXEC'; // คืนค่าปุ่ม
+                  document.getElementById('otpOverlay').style.display = 'block';
+                  document.getElementById('otpModal').style.display = 'block';
+                  document.getElementById('otpInput').focus();
+                  
+                  if (result.data.ref) {
+                      document.getElementById('otpRefCode').textContent = result.data.ref;
+                      document.getElementById('otpRefDisplay').style.display = 'block';
+                  }
+                  
+                  // เริ่มจับเวลา 5 นาที (300 วินาที)
+                  if (typeof startOtpTimer === 'function') startOtpTimer(300);
+              } else if (result.data.redirect) {
+                  window.location.href = result.data.redirect;
+              } else {
+                  form.style.display = 'none';
+                  successMsg.style.display = 'block';
+                  window.scrollTo({ top: successMsg.offsetTop - 150, behavior: 'smooth' });
+              }
+            } else {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
+              if (typeof Swal !== 'undefined') {
+                  Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'ผิดพลาด', text: result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
+              } else {
+                  alert(result.data.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+              }
+            }
+          }).catch(function(err) {
+            console.error('Error:', err);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การเชื่อมต่อขัดข้อง', text: 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่', showConfirmButton: false, timer: 5000, timerProgressBar: true });
+            } else {
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่');
+            }
+          });
+      } // end sendRegisterRequest
+
+      if (typeof grecaptcha !== 'undefined' && '{{ config('services.recaptcha.site_key') }}') {
+          grecaptcha.ready(function() {
+              grecaptcha.execute('{{ config('services.recaptcha.site_key') }}', {action: 'submit'}).then(function(token) {
+                  formData.append('g-recaptcha-response', token);
+                  sendRegisterRequest();
+              });
+          });
+      } else {
+          sendRegisterRequest();
+      }
     });
   }
 
@@ -857,6 +882,10 @@ document.addEventListener('DOMContentLoaded', function() {
           });
       });
   }
+});
+window.addEventListener('pageshow', function() {
+  var form = document.getElementById('txec-form');
+  if (form) form.reset();
 });
 </script>
 @endsection

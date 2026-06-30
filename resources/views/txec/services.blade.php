@@ -3,6 +3,14 @@
 @section('title', 'บริการของเรา — TXEC')
 
 @section('content')
+  <style>
+    /* ลด padding บนล่างของแต่ละ section ตามที่ผู้ใช้ต้องการ (50px) เฉพาะในหน้านี้ */
+    .page-hero { padding-top: 50px !important; padding-bottom: 50px !important; }
+    .base-section { padding-top: 50px !important; padding-bottom: 50px !important; }
+    .step-section { padding-top: 50px !important; padding-bottom: 50px !important; }
+    .tx-cta-section { padding-top: 50px !important; padding-bottom: 50px !important; }
+  </style>
+
   <!-- ══ PAGE HERO ══ -->
   <section class="page-hero centered">
     <div class="container">
@@ -169,7 +177,7 @@
 
   <x-txec.cta-block title="พร้อมรับมือภัยคุกคามแล้วหรือยัง?"
     desc="ร่วมเป็นส่วนหนึ่งของเครือข่ายแลกเปลี่ยนข้อมูลภัยคุกคามเพื่อความมั่นคงขององค์กรคุณ" primaryUrl="/register"
-    primaryText="สมัครสมาชิกเลย" secondaryUrl="/contact" secondaryText="สอบถามข้อมูลเพิ่มเติม" class="reveal-init" />
+    primaryText="สมัครสมาชิกเลย" secondaryUrl="/about#contact" secondaryText="สอบถามข้อมูลเพิ่มเติม" class="reveal-init" />
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {

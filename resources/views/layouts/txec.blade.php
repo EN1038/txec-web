@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'TXEC — Thailand Threat eXchange and Enhanced Cybersecurity')</title>
+    <!-- Open Graph defaults (overrideable via @section('seo') in child views) -->
+    <meta property="og:site_name" content="TXEC — Thailand Threat eXchange and Enhanced Cybersecurity">
+    <meta property="og:locale" content="{{ app()->getLocale() === 'th' ? 'th_TH' : 'en_US' }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="@yield('title', 'TXEC — Thailand Threat eXchange and Enhanced Cybersecurity')">
+    <meta property="og:description" content="@yield('og_description', 'TXEC คือศูนย์กลางในการแบ่งปันข้อมูลภัยคุกคามทางไซเบอร์ให้กับทุกหน่วยงานและองค์กรในประเทศไทย')">
+    <meta property="og:image" content="@yield('og_image', asset('images/og-default.png'))">
+    <meta property="og:image:secure_url" content="@yield('og_image', asset('images/og-default.png'))">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', 'TXEC — Thailand Threat eXchange and Enhanced Cybersecurity')">
+    <meta name="twitter:description" content="@yield('og_description', 'TXEC คือศูนย์กลางในการแบ่งปันข้อมูลภัยคุกคามทางไซเบอร์ให้กับทุกหน่วยงานและองค์กรในประเทศไทย')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/og-default.png'))">
     @yield('seo')
     @php
         $currentRoute = Route::currentRouteName();
@@ -87,16 +102,7 @@
             }
         });
         backToTopBtn.addEventListener('click', () => {
-            const scrollToTop = () => {
-                const c = document.documentElement.scrollTop || document.body.scrollTop;
-                if (c > 1) {
-                    window.requestAnimationFrame(scrollToTop);
-                    window.scrollTo(0, c - Math.max(c / 8, 2));
-                } else {
-                    window.scrollTo(0, 0);
-                }
-            };
-            scrollToTop();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         // 4. Scroll Reveal Intersection Observer

@@ -419,6 +419,12 @@
 .form-group input, .form-group select, .form-group textarea {
   width: 100%; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #E5E7EB;
   outline: none; font-family: inherit; font-size: 14px; transition: all 0.2s; background: #fff;
+  box-sizing: border-box;
+}
+.form-group input[type="date"] {
+  min-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
   border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29, 102, 176, 0.1);
@@ -464,8 +470,8 @@
   .form-grid { grid-template-columns: 1fr; }
   .step-interest-body { grid-template-columns: 1fr; }
   .carousel-arrow { width: 36px; height: 36px; }
-  .carousel-arrow.prev { left: -10px; }
-  .carousel-arrow.next { right: -10px; }
+  .carousel-arrow.prev { left: 4px; }
+  .carousel-arrow.next { right: 4px; }
   .pkg-card { padding: 24px 16px; }
   .quota-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .qr-tokens { flex-wrap: wrap; }

@@ -67,15 +67,17 @@ class ActivityAdminController extends Controller
             'participant_count' => 'nullable|integer|min:0',
         ]);
 
-        // Auto-generate slug from title (always), then ensure uniqueness
-        $slug = Str::slug(trim($request->title)) ?: Str::random(8);
+        // Auto-generate slug from title if empty, then ensure uniqueness
+        $titleSlug = trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $request->title), '-');
+        $slug = $validated['slug'] ?: ($titleSlug ?: Str::random(8));
         $originalSlug = $slug;
         $counter = 1;
         while (Article::where('slug', $slug)->exists()) {
             $slug = $originalSlug . '-' . $counter++;
         }
 
-        $slug_en = $validated['title_en'] ?? null ? Str::slug(trim($validated['title_en'])) : null;
+        $titleEnSlug = !empty($validated['title_en']) ? trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $validated['title_en']), '-') : null;
+        $slug_en = $validated['slug_en'] ?? $titleEnSlug;
         if ($slug_en) {
             $originalSlugEn = $slug_en;
             $counterEn = 1;
@@ -234,15 +236,17 @@ class ActivityAdminController extends Controller
             'participant_count' => 'nullable|integer|min:0',
         ]);
 
-        // Auto-generate slug from title (always), then ensure uniqueness (exclude current record)
-        $slug = Str::slug(trim($request->title)) ?: ($blogPost->slug ?: Str::random(8));
+        // Auto-generate slug from title if empty, then ensure uniqueness (exclude current record)
+        $titleSlug = trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $request->title), '-');
+        $slug = $validated['slug'] ?: ($titleSlug ?: ($blogPost->slug ?: Str::random(8)));
         $originalSlug = $slug;
         $counter = 1;
         while (Article::where('slug', $slug)->where('id', '!=', $blogPost->id)->exists()) {
             $slug = $originalSlug . '-' . $counter++;
         }
 
-        $slug_en = $validated['title_en'] ?? null ? Str::slug(trim($validated['title_en'])) : null;
+        $titleEnSlug = !empty($validated['title_en']) ? trim(preg_replace('/[^\x{0E00}-\x{0E7F}a-zA-Z0-9]+/u', '-', $validated['title_en']), '-') : null;
+        $slug_en = $validated['slug_en'] ?? $titleEnSlug;
         if ($slug_en) {
             $originalSlugEn = $slug_en;
             $counterEn = 1;
