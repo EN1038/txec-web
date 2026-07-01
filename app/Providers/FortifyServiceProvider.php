@@ -33,6 +33,39 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Fortify::authenticateUsing(function (Request $request) {
+            $recaptchaToken = $request->input('g-recaptcha-response');
+            
+            // Bypass reCAPTCHA check if running in tests or if site_key is not configured
+            if (config('services.recaptcha.secret_key')) {
+                if (empty($recaptchaToken)) {
+                    throw ValidationException::withMessages([
+                        'g-recaptcha-response' => __('ไม่สามารถยืนยันตัวตนว่าไม่ใช่โปรแกรมอัตโนมัติได้'),
+                    ]);
+                }
+
+                $cacheKey = 'recaptcha_verify_' . md5($recaptchaToken);
+                $body = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addMinutes(5), function () use ($recaptchaToken, $request) {
+                    $response = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                        'secret' => config('services.recaptcha.secret_key'),
+                        'response' => $recaptchaToken,
+                        'remoteip' => $request->ip()
+                    ]);
+                    return $response->json();
+                });
+
+                if (!isset($body['success']) || !$body['success'] || (isset($body['score']) && $body['score'] < 0.3)) {
+                    \Illuminate\Support\Facades\Log::warning('Login reCAPTCHA failed', ['response' => $body]);
+                    
+                    $debugInfo = "Success: " . (isset($body['success']) && $body['success'] ? 'Yes' : 'No');
+                    if (isset($body['score'])) $debugInfo .= ", Score: " . $body['score'];
+                    if (isset($body['error-codes'])) $debugInfo .= ", Errors: " . implode(', ', $body['error-codes']);
+                    
+                    throw ValidationException::withMessages([
+                        'g-recaptcha-response' => __('การตรวจสอบความปลอดภัยล้มเหลว (' . $debugInfo . ') กรุณาลองใหม่'),
+                    ]);
+                }
+            }
+
             $user = User::where('email', $request->email)->first();
 
             if ($user && Hash::check($request->password, $user->password)) {

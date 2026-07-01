@@ -27,12 +27,15 @@ input, select, textarea, button {
   opacity: 0.6;
 }
 
+html, body {
+  overflow-x: hidden;
+}
+
 body {
   font-family: 'Sarabun', 'Segoe UI', Arial, sans-serif;
   background: var(--white);
   color: var(--text);
   line-height: 1.5;
-  overflow-x: hidden;
 }
 
 /* Remove Edge native password reveal icon to prevent duplication */

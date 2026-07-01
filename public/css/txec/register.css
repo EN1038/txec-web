@@ -158,6 +158,7 @@
 
 .step-card-head {
   padding: 14px 18px;
+  min-height: 68px;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -422,9 +423,15 @@
   box-sizing: border-box;
 }
 .form-group input[type="date"] {
-  min-width: 100%;
-  -webkit-appearance: none;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 47px;
+  line-height: normal;
   appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box !important;
+  overflow: hidden;
 }
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
   border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29, 102, 176, 0.1);

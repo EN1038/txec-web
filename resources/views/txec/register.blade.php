@@ -3,9 +3,8 @@
 @section('title', 'สมัครสมาชิก TXEC — Thailand Threat eXchange and Enhanced Cybersecurity')
 
 @section('styles')
-  <link rel="stylesheet" href="{{ asset('css/txec/register.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/txec/register.css?v='.time()) }}">
   <style>
-    .grecaptcha-badge { visibility: hidden !important; }
     /* ── BASE SERVICES ── */
     .base-grid {
       display: grid;
@@ -23,7 +22,7 @@
     /* ── PACKAGE SELECTOR CARDS ── */
     .pkg-selector {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 8px;
     }
@@ -87,11 +86,11 @@
       font-size: 13px; color: var(--navy); margin-bottom: 14px;
     }
 
-    @media (max-width: 768px) {
-      .pkg-selector { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 992px) {
+      .pkg-selector { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 480px) {
-      .pkg-selector { grid-template-columns: 1fr; }
+    @media (max-width: 576px) {
+      .pkg-selector { grid-template-columns: minmax(0, 1fr); }
       .pkg-radio-desc { white-space: normal; overflow: visible; text-overflow: unset; }
       .page-hero h1 { font-size: 24px; }
     }
@@ -756,8 +755,24 @@ document.addEventListener('DOMContentLoaded', function() {
       if (typeof grecaptcha !== 'undefined' && '{{ config('services.recaptcha.site_key') }}') {
           grecaptcha.ready(function() {
               grecaptcha.execute('{{ config('services.recaptcha.site_key') }}', {action: 'submit'}).then(function(token) {
+                  if (typeof Swal !== 'undefined') {
+                      Swal.fire({
+                          toast: true,
+                          position: 'top-end',
+                          icon: 'success',
+                          title: 'ตรวจสอบระบบความปลอดภัยสำเร็จ',
+                          showConfirmButton: false,
+                          timer: 2000
+                      });
+                  }
                   formData.append('g-recaptcha-response', token);
                   sendRegisterRequest();
+              }).catch(function(error) {
+                  submitBtn.disabled = false;
+                  submitBtn.innerHTML = 'สมัครสมาชิก TXEC';
+                  if (typeof Swal !== 'undefined') {
+                      Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การตรวจสอบล้มเหลว', text: 'ไม่สามารถยืนยันตัวตนผ่าน reCAPTCHA ได้', showConfirmButton: false, timer: 5000 });
+                  }
               });
           });
       } else {
@@ -883,9 +898,32 @@ document.addEventListener('DOMContentLoaded', function() {
       });
   }
 });
+function autoFillFromUrl() {
+  var params = new URLSearchParams(window.location.search);
+  var region = params.get('region');
+  var industry = params.get('industry');
+
+  if (region) {
+    var regionEl = document.getElementById('cf_region');
+    if (regionEl) regionEl.value = region;
+  }
+
+  if (industry) {
+    var industryEl = document.getElementById('cf_industry');
+    if (industryEl) industryEl.value = industry;
+  }
+}
+
 window.addEventListener('pageshow', function() {
   var form = document.getElementById('txec-form');
   if (form) form.reset();
+  
+  // Apply auto-fill after reset
+  autoFillFromUrl();
 });
+
+document.addEventListener('DOMContentLoaded', autoFillFromUrl);
+
+
 </script>
 @endsection

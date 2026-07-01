@@ -210,6 +210,7 @@ class TxecController extends Controller
             ->whereIn('id', function($query) {
                 $query->select('category_id')
                       ->from('articles')
+                      ->whereNull('deleted_at')
                       ->where('status', 'published')
                       ->where('content_type', 'article'); // Get categories for both public and exclusive
             })->get();
@@ -218,6 +219,7 @@ class TxecController extends Controller
             ->whereIn('id', function($query) {
                 $query->select('category_id')
                       ->from('articles')
+                      ->whereNull('deleted_at')
                       ->where('status', 'published')
                       ->where('content_type', 'article')
                       ->where('access_level', 'exclusive');
@@ -227,6 +229,7 @@ class TxecController extends Controller
             ->whereIn('id', function($query) {
                 $query->select('category_id')
                       ->from('articles')
+                      ->whereNull('deleted_at')
                       ->where('status', 'published')
                       ->where('content_type', 'news');
             })->get();
@@ -315,6 +318,7 @@ class TxecController extends Controller
         if (!empty(config('services.recaptcha.secret_key'))) {
             $recaptchaResponse = $request->input('g-recaptcha-response');
             if (!$recaptchaResponse) {
+                \Illuminate\Support\Facades\Log::warning('reCAPTCHA Validation Failed: Token is empty');
                 return response()->json([
                     'success' => false,
                     'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
@@ -328,8 +332,9 @@ class TxecController extends Controller
             ]);
 
             $recaptchaData = $response->json();
+            \Illuminate\Support\Facades\Log::info('reCAPTCHA Verification', ['response' => $recaptchaData]);
 
-            if (!$recaptchaData['success'] || $recaptchaData['score'] < 0.5) {
+            if (!$recaptchaData['success'] || (isset($recaptchaData['score']) && $recaptchaData['score'] < 0.3)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'ไม่สามารถทำรายการได้ เนื่องจากตรวจพบความเคลื่อนไหวที่ผิดปกติ'
@@ -619,6 +624,26 @@ class TxecController extends Controller
     public function sendResetOtp(Request $request)
     {
         $request->validate(['email' => 'required|email']);
+        
+        $recaptchaToken = $request->input('g-recaptcha-response');
+        if (config('services.recaptcha.secret_key')) {
+            if (empty($recaptchaToken)) {
+                return response()->json(['success' => false, 'message' => 'ไม่สามารถยืนยันตัวตนว่าไม่ใช่โปรแกรมอัตโนมัติได้'], 400);
+            }
+            $cacheKey = 'recaptcha_verify_' . md5($recaptchaToken);
+            $body = \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addMinutes(5), function () use ($recaptchaToken, $request) {
+                $response = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => config('services.recaptcha.secret_key'),
+                    'response' => $recaptchaToken,
+                    'remoteip' => $request->ip()
+                ]);
+                return $response->json();
+            });
+            if (!isset($body['success']) || !$body['success'] || (isset($body['score']) && $body['score'] < 0.3)) {
+                \Illuminate\Support\Facades\Log::warning('Reset OTP reCAPTCHA failed', ['response' => $body]);
+                return response()->json(['success' => false, 'message' => 'การตรวจสอบความปลอดภัยล้มเหลว กรุณาลองใหม่ (การเคลื่อนไหวผิดปกติ)'], 400);
+            }
+        }
         
         $member = \App\Models\Member::where('email', $request->email)->first();
         if (!$member) {

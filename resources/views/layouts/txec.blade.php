@@ -36,8 +36,9 @@
     <link rel="alternate" hreflang="x-default" href="{{ $thUrl }}" />
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/txec-styles.css') }}?v=1.1">
-    <link rel="stylesheet" href="{{ asset('css/txec/components.css') }}?v=1.1">
+    <link rel="stylesheet" href="{{ asset('css/txec-styles.css') }}?v=1.3">
+    <link rel="stylesheet" href="{{ asset('css/txec/components.css') }}?v=1.5">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
     @yield('styles')
     <!-- HubSpot Base Library -->
     <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>

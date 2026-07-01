@@ -17,12 +17,14 @@ class SystemSeeder extends Seeder
         $this->call(CmsDefaultSeeder::class);
 
         // 2. สร้าง Admin User
-        User::firstOrCreate(
+        User::updateOrCreate(
             ['email' => 'admin@admin.com'],
             [
                 'name' => 'Admin',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'role' => 'superadmin',
+                'status' => 'active'
             ]
         );
 

@@ -1,10 +1,10 @@
 /* TXEC Global Stylesheet - Modularized Version */
 
 /* 1. Variables & Base Settings */
-@import url('txec/variables.css?v=1.1');
+@import url('txec/variables.css?v=1.2');
 
 /* 2. Layout Components (Navbar, Footer, Mobile Nav) */
-@import url('txec/layout.css?v=1.1');
+@import url('txec/layout.css?v=1.2');
 
 /* 3. Hero Sections */
 @import url('txec/hero.css?v=1.1');
@@ -16,5 +16,5 @@
 @import url('txec/home.css?v=1.1');
 @import url('txec/about.css?v=1.1');
 @import url('txec/services.css?v=1.1');
-@import url('txec/packages.css?v=1.1');
-@import url('txec/register.css?v=1.1');
+@import url('txec/packages.css?v=1.2');
+@import url('txec/register.css?v=1.2');

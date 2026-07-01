@@ -228,8 +228,51 @@
           <h3>ส่งข้อความหาเรา</h3>
           @if(isset($contactForm) && $contactForm->customFields->count() > 0)
             <p>กรอกแบบฟอร์มด้านล่าง ทีมงานจะติดต่อกลับโดยเร็ว</p>
+
+            @if(auth()->check())
+            <script>
+              (function() {
+                var url = new URL(window.location.href);
+                var changed = false;
+                
+                var user = {
+                  firstname: '{{ auth()->user()->firstname ?? "" }}',
+                  lastname: '{{ auth()->user()->lastname ?? "" }}',
+                  email: '{{ auth()->user()->email ?? "" }}',
+                  phone: '{{ auth()->user()->phone ?? "" }}',
+                  company: '{{ auth()->user()->org_name ?? "" }}'
+                };
+
+                for (var key in user) {
+                  if (user[key] && !url.searchParams.has(key)) {
+                    url.searchParams.set(key, user[key]);
+                    changed = true;
+                  }
+                }
+                
+                if (changed) {
+                  window.history.replaceState({}, '', url.toString());
+                }
+              })();
+            </script>
+            @endif
+
             <form id="contactForm" onsubmit="submitForm(event)" novalidate>
-              <x-dynamic-fields :form="$contactForm" :oldValues="old('custom_fields', [])" variant="contact" />
+              @php
+                $userDefaults = [];
+                if (auth()->check()) {
+                  $user = auth()->user();
+                  $userDefaults = [
+                    'firstname' => $user->firstname,
+                    'lastname' => $user->lastname,
+                    'email' => $user->email,
+                    'phone' => $user->phone,
+                    'company' => $user->org_name,
+                  ];
+                }
+                $oldValues = old('custom_fields', $userDefaults);
+              @endphp
+              <x-dynamic-fields :form="$contactForm" :oldValues="$oldValues" variant="contact" />
 
               <div id="cf_error"
                 style="display:none;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:12px 16px;font-size:13px;color:#991B1B;margin-bottom:16px;">

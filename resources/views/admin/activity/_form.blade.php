@@ -670,17 +670,34 @@ function switchTab(id, btn) {
 }
 
 // ─── QUILL EDITOR INIT ───
+var icons = Quill.import('ui/icons');
+icons['spoiler'] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
 var quill = new Quill('#editor-container', {
   theme: 'snow',
   placeholder: 'เขียนรายละเอียดกิจกรรมที่นี่ (รองรับการจัดรูปแบบ)...',
   modules: {
-    toolbar: [
-      [{ 'header': [1, 2, 3, 4, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      ['link', 'image', 'blockquote', 'code-block'],
-      ['clean']
-    ]
+    toolbar: {
+      container: [
+        [{ 'header': [1, 2, 3, 4, false] }],
+        [{ 'size': ['small', false, 'large', 'huge'] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'script': 'sub'}, { 'script': 'super' }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }, { 'indent': '-1'}, { 'indent': '+1' }],
+        [{ 'align': [] }],
+        ['link', 'image', 'video', 'blockquote', 'code-block', 'spoiler'],
+        ['clean']
+      ],
+      handlers: {
+        'spoiler': function() {
+          const range = this.quill.getSelection(true);
+          const text = '\n[spoiler title="หัวข้อที่ซ่อน"]\n\nเนื้อหาที่ถูกซ่อนไว้...\n\n[/spoiler]\n';
+          this.quill.insertText(range.index, text, 'user');
+          this.quill.setSelection(range.index + text.length);
+        }
+      }
+    }
   }
 });
 quill.on('text-change', function() {

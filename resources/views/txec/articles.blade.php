@@ -33,9 +33,9 @@
   .cat-pill{padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#334155;border:1.5px solid #94a3b8;background:#fff;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;white-space:nowrap;}
   .cat-pill:hover{border-color:#64748b;color:#0f172a;background:#f8fafc;}
   .cat-pill.active{background:var(--navy);border-color:var(--navy);color:#fff;}
-  .cat-select{display:none;height:40px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;background:#fff;flex:1;max-width:300px;}
+  .cat-select{display:none;height:40px;box-sizing:border-box;padding:8px 32px 8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:13px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;background:#fff;flex:1;max-width:300px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;}
   @media(max-width:1024px){ .cat-pill-container{display:none;} .cat-select{display:block;} }
-  .sort-select{height:40px;box-sizing:border-box;padding:8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:12px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;cursor:pointer;background:#fff;}
+  .sort-select{height:40px;box-sizing:border-box;padding:8px 32px 8px 12px;border:1.5px solid #94a3b8;border-radius:8px;font-size:12px;font-family:'Sarabun',sans-serif;color:#334155;outline:none;cursor:pointer;background:#fff;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;}
   .result-count{font-size:13px;color:var(--text-muted);white-space:nowrap;margin-left:auto;}
 
   /* ── CONTENT AREA ── */
@@ -262,7 +262,7 @@
               @if(auth()->check())
                 <a href="{{ route('txec.article.detail', $item->frontend_slug) }}" style="font-size:12px;color:var(--blue);font-weight:700;text-decoration:none;" onclick="event.stopPropagation()">อ่านต่อ &rarr;</a>
               @else
-                <span style="font-size:12px;color:var(--red);font-weight:700;">🔒 Members Only</span>
+                <span style="font-size:12px;color:var(--red);font-weight:700;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-2px;margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Members Only</span>
               @endif
             </div>
           </div>
@@ -361,7 +361,7 @@
           @if(auth()->check())
             <a href="{{ route('txec.article.detail', $item->frontend_slug) }}" style="font-size:12px;color:var(--blue);font-weight:700;text-decoration:none;" onclick="event.stopPropagation()">อ่านต่อ &rarr;</a>
           @else
-            <span style="font-size:12px;color:var(--red);font-weight:700;">🔒 Members Only</span>
+            <span style="font-size:12px;color:var(--red);font-weight:700;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-2px;margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Members Only</span>
           @endif
         </div>
       </div>
@@ -425,6 +425,9 @@
               <span style="font-size: 11px; font-weight: 900;">{{ $style['text'] }}</span>
             @endif
             <span class="news-cat" style="color: inherit;">{{ $catName }}</span>
+            @if($news->access_level === 'exclusive')
+              <span style="font-size: 9px; background: var(--red); color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 800; margin-left: 6px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-1px;margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> MEMBERS</span>
+            @endif
           </div>
           <div class="news-title">{{ $news->title }}</div>
           <div class="news-desc">{{ Str::limit(html_entity_decode(strip_tags($news->excerpt ?? $news->content)), 120) }}</div>
@@ -548,7 +551,7 @@
     showSkeleton(function() {
       var containerId = '';
       var itemClass = '';
-      if (currentTab === 'public') { containerId = 'grid-public'; itemClass = '.art-card'; }
+      if (currentTab === 'public') { containerId = 'grid-public'; itemClass = '.art-card, .excl-card'; }
       else if (currentTab === 'exclusive') { containerId = 'grid-exclusive'; itemClass = '.excl-card'; }
       else if (currentTab === 'news') { containerId = 'list-news'; itemClass = '.news-item'; }
 
@@ -603,7 +606,7 @@
       var containerId = '';
       var itemClass = '';
       var titleClass = '';
-      if (currentTab === 'public') { containerId = 'grid-public'; itemClass = '.art-card'; titleClass = '.art-title'; }
+      if (currentTab === 'public') { containerId = 'grid-public'; itemClass = '.art-card, .excl-card'; }
       else if (currentTab === 'exclusive') { containerId = 'grid-exclusive'; itemClass = '.excl-card'; titleClass = '.excl-title'; }
       else if (currentTab === 'news') { containerId = 'list-news'; itemClass = '.news-item'; titleClass = '.news-title'; }
 
@@ -614,7 +617,8 @@
       var visibleCount = 0;
 
       items.forEach(function(item) {
-        var titleText = item.querySelector(titleClass).textContent.toLowerCase();
+        var titleEl = item.querySelector('.art-title') || item.querySelector('.excl-title') || item.querySelector('.news-title');
+        var titleText = titleEl ? titleEl.textContent.toLowerCase() : '';
         var activeFilter = document.querySelector('.cat-pill.active');
         var categoryMatch = true;
         

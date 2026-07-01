@@ -170,7 +170,6 @@
         color: #4B5563;
         line-height: 1.8;
         margin-bottom: 16px;
-        text-align: justify;
     }
     .privacy-section p:last-child {
         margin-bottom: 0;

@@ -260,7 +260,7 @@
                   style="background:#9CA3AF;color:#fff;width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">2</span>Step
                 2 — ไม่รวม</div>
             </div>
-            <div style="padding:10px 16px 14px;"><a href="/packages"
+            <div style="padding:10px 16px 14px;"><a href="/about#contact"
                 style="display:block;width:100%;padding:9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);text-align:center;text-decoration:none;">ติดต่อเรา</a>
             </div>
           </div>
@@ -288,7 +288,7 @@
                   style="background:#7C3AED;color:#fff;width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">2</span>Step
                 2 — เลือกได้ 1</div>
             </div>
-            <div style="padding:10px 16px 14px;"><a href="/packages"
+            <div style="padding:10px 16px 14px;"><a href="/about#contact"
                 style="display:block;width:100%;padding:9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);text-align:center;text-decoration:none;">ติดต่อเรา</a>
             </div>
           </div>
@@ -316,7 +316,7 @@
                   style="background:#7C3AED;color:#fff;width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">2</span>Step
                 2 — เลือกได้ 1</div>
             </div>
-            <div style="padding:10px 16px 14px;"><a href="/packages"
+            <div style="padding:10px 16px 14px;"><a href="/about#contact"
                 style="display:block;width:100%;padding:9px;border-radius:7px;font-size:12.5px;font-weight:700;border:1.5px solid var(--navy);color:var(--navy);text-align:center;text-decoration:none;">ติดต่อเรา</a>
             </div>
           </div>
@@ -347,7 +347,7 @@
                   style="background:#7C3AED;color:#fff;width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">2</span>Step
                 2 — เลือกได้ 2</div>
             </div>
-            <div style="padding:10px 16px 14px;"><a href="/packages"
+            <div style="padding:10px 16px 14px;"><a href="/about#contact"
                 style="display:block;width:100%;padding:9px;border-radius:7px;font-size:12.5px;font-weight:700;background:#2563EB;color:#fff;text-align:center;text-decoration:none;">ติดต่อเรา</a>
             </div>
           </div>

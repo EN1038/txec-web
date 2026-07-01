@@ -154,12 +154,12 @@
 
   /* Content */
   .article-content-section {
-    padding: 0 48px;
+    padding: 30px 48px;
     background: var(--white);
   }
   @media (max-width: 768px) {
     .article-content-section {
-      padding: 0 20px;
+      padding: 30px 20px;
     }
   }
   .article-content {
@@ -176,10 +176,10 @@
     overflow: visible;
     border: none;
     font-family: inherit;
+    white-space: normal !important;
   }
   .article-content h1, .article-content h2, .article-content h3,
   .article-content h4, .article-content h5, .article-content h6 {
-    color: var(--navy);
     font-weight: 700;
     line-height: 1.4;
     word-break: break-word;
@@ -194,7 +194,6 @@
     border-radius: 0 8px 8px 0;
   }
   .article-content strong, .article-content b {
-    color: var(--navy);
     font-weight: 700;
   }
   .article-content ul {
@@ -223,7 +222,8 @@
     max-width: 100%;
     height: auto;
     border-radius: 8px;
-    margin: 24px 0;
+    margin-top: 24px;
+    margin-bottom: 20px;
   }
   .article-content table {
     width: 100%;
@@ -394,29 +394,33 @@
         $shareUrl = urlencode(url()->current());
         $shareTitle = urlencode($news->title);
       @endphp
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.05);">
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.05);">
+        <span style="font-size: 14px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center;">แชร์:</span>
         @if(!isset($settings['share_facebook']) || $settings['share_facebook'] == '1')
-          <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#1877f2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Facebook">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='#1877f2'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#64748b'; this.style.transform='none'" title="Share on Facebook">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
           </a>
         @endif
         @if(!isset($settings['share_twitter']) || $settings['share_twitter'] == '1')
-          <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#000000; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on X">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <a href="https://twitter.com/intent/tweet?url={{ $shareUrl }}&text={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='#000000'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#64748b'; this.style.transform='none'" title="Share on X">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>
           </a>
         @endif
         @if(!isset($settings['share_linkedin']) || $settings['share_linkedin'] == '1')
-          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ $shareUrl }}&title={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#0a66c2; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on LinkedIn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.593-11.018-3.714v-2.155z"/></svg>
+          <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ $shareUrl }}&title={{ $shareTitle }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='#0a66c2'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#64748b'; this.style.transform='none'" title="Share on LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
           </a>
         @endif
         @if(!isset($settings['share_line']) || $settings['share_line'] == '1')
-          <a href="https://social-plugins.line.me/lineit/share?url={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#00b900; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Share on Line">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.122.303.079.778.039 1.085l-.171 1.027c-.053.303-.242 1.186 1.039.647 1.281-.54 6.911-4.069 9.428-6.967 1.739-1.907 2.572-3.843 2.572-5.992zm-14.733 2.766h-3.414c-.31 0-.563-.254-.563-.563v-4.48c0-.31.254-.564.563-.564h3.414c.311 0 .564.254.564.564v.938c0 .31-.253.563-.564.563h-2.288v.688h2.288c.311 0 .564.254.564.564v.938c0 .31-.253.564-.564.564h.001zm5.244 0h-1.126c-.31 0-.564-.254-.564-.563v-4.48c0-.31.254-.564.564-.564h1.126c.311 0 .563.254.563.564v4.48c0 .309-.253.563-.563.563zm5.006 0h-1.077c-.15 0-.292-.06-.398-.168l-2.457-2.696v2.302c0 .31-.254.563-.564.563h-1.125c-.311 0-.564-.254-.564-.563v-4.48c0-.31.253-.564.564-.564h1.125c.15 0 .292.06.398.169l2.457 2.697v-2.303c0-.31.254-.564.564-.564h1.077c.31 0 .564.254.564.564v4.48c0 .309-.254.563-.564.563z"/></svg>
+          <a href="https://social-plugins.line.me/lineit/share?url={{ $shareUrl }}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; text-decoration:none; transition:all 0.2s;" onmouseover="this.style.color='#00b900'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#64748b'; this.style.transform='none'" title="Share on Line">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10.5c0-4.694-4.03-8.5-9-8.5s-9 3.806-9 8.5c0 4.195 3.197 7.712 7.502 8.384.349.074.821.229.94.526.11.268.071.691.035.962l-.152.912c-.048.268-.216 1.053.923.575 1.14-.479 6.143-3.616 8.38-6.192 1.546-1.694 2.286-3.414 2.286-5.324z"></path>
+              <path d="M10.5 7.5v6h4"></path>
+            </svg>
           </a>
         @endif
-        <button onclick="navigator.clipboard.writeText('{{ url()->current() }}'); const t=this.title; this.title='Copied!'; setTimeout(()=>{this.title=t},2000);" style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#f1f5f9; color:#64748b; border:none; cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'" title="Copy Link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <button onclick="navigator.clipboard.writeText('{{ url()->current() }}'); const t=this.title; this.title='Copied!'; setTimeout(()=>{this.title=t},2000);" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; background:transparent; border:none; cursor:pointer; transition:all 0.2s; padding:0;" onmouseover="this.style.color='#334155'; this.style.transform='translateY(-2px)'" onmouseout="this.style.color='#64748b'; this.style.transform='none'" title="Copy Link">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
         </button>
       </div>
     </div>
@@ -426,9 +430,9 @@
   <section class="article-content-section">
     <div class="article-content ql-editor">
       @if($news->featured_image)
-        <img src="{{ Storage::url($news->featured_image) }}" alt="{{ $news->title }}" style="width: 100%; height: auto; display: block; margin: 0; border-radius: 0;" />
+        <img src="{{ Storage::url($news->featured_image) }}" alt="{{ $news->title }}" style="width: 100%; display: block;" />
       @endif
-      {!! app()->getLocale() === 'en' && !empty($news->content_en) ? $news->content_en : $news->content !!}
+      {!! \App\Helpers\ShortcodeHelper::parse(app()->getLocale() === 'en' && !empty($news->content_en) ? $news->content_en : $news->content) !!}
     </div>
   </section>
 
@@ -544,8 +548,8 @@
         @php
           $isExcl = $related->access_level === 'exclusive';
           $link = ($isExcl && !auth()->check()) 
-                  ? route('txec.register', ['redirect' => route('txec.news.detail', $related->frontend_slug)]) 
-                  : route('txec.news.detail', $related->frontend_slug);
+                  ? route('login', ['locale' => app()->getLocale(), 'redirect' => route('txec.news.detail', ['locale' => app()->getLocale(), 'id' => $related->frontend_slug])]) 
+                  : route('txec.news.detail', ['locale' => app()->getLocale(), 'id' => $related->frontend_slug]);
         @endphp
         <div class="blog-card">
           <a href="{{ $link }}" style="text-decoration:none; display:contents;">

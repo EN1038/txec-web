@@ -285,17 +285,17 @@
             <label>วันที่เผยแพร่</label>
             <input type="datetime-local" name="published_at" class="form-control" value="{{ old('published_at', isset($article) && $article->published_at ? $article->published_at->format('Y-m-d\TH:i') : '') }}">
           </div>
-          <div class="form-group">
+          <div class="form-group" style="display:none;">
             <label>ประเภทเนื้อหา (Content Type)</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <label class="content-type-label {{ (!isset($article) || $article->content_type == 'article') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
-                <input type="radio" name="content_type" value="article" {{ (!isset($article) || $article->content_type == 'article') ? 'checked' : '' }} style="display:none"> บทความ (Article)
+              <label class="content-type-label {{ (isset($article) ? $article->content_type == 'article' : !$isNews) ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
+                <input type="radio" name="content_type" value="article" {{ (isset($article) ? $article->content_type == 'article' : !$isNews) ? 'checked' : '' }} style="display:none"> บทความ (Article)
               </label>
               <label class="content-type-label {{ (isset($article) && $article->content_type == 'activity') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
                 <input type="radio" name="content_type" value="activity" {{ (isset($article) && $article->content_type == 'activity') ? 'checked' : '' }} style="display:none"> กิจกรรม
               </label>
-              <label class="content-type-label {{ (isset($article) && $article->content_type == 'news') ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
-                <input type="radio" name="content_type" value="news" {{ (isset($article) && $article->content_type == 'news') ? 'checked' : '' }} style="display:none"> ข่าวสาร (News)
+              <label class="content-type-label {{ (isset($article) ? $article->content_type == 'news' : $isNews) ? 'active' : '' }}" onclick="updateContentTypeUI(this)" style="padding:8px;border-radius:6px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;border:1px solid var(--border);background:var(--bg-main);color:var(--text-sub);">
+                <input type="radio" name="content_type" value="news" {{ (isset($article) ? $article->content_type == 'news' : $isNews) ? 'checked' : '' }} style="display:none"> ข่าวสาร (News)
               </label>
             </div>
           </div>
@@ -634,18 +634,51 @@ function previewImage(input) {
   }
 }
 
+var icons = Quill.import('ui/icons');
+icons['spoiler'] = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
 // Quill Editor Init
 var quill = new Quill('#editor-container', {
   theme: 'snow',
   placeholder: 'เขียนเนื้อหาบทความที่นี่ (รองรับการจัดรูปแบบ)...',
   modules: {
-    toolbar: [
-      [{ 'header': [1, 2, 3, 4, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      ['link', 'image', 'blockquote', 'code-block'],
-      ['clean']
-    ]
+    toolbar: {
+      container: [
+        [{ 'header': [1, 2, 3, 4, false] }],
+        [{ 'size': ['small', false, 'large', 'huge'] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'script': 'sub'}, { 'script': 'super' }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }, { 'indent': '-1'}, { 'indent': '+1' }],
+        [{ 'align': [] }],
+        ['link', 'image', 'video', 'blockquote', 'code-block', 'spoiler'],
+        ['clean']
+      ],
+      handlers: {
+        'spoiler': function() {
+          const range = this.quill.getSelection(true);
+          const text = '\n[spoiler title="หัวข้อที่ซ่อน"]\n\nเนื้อหาที่ถูกซ่อนไว้...\n\n[/spoiler]\n';
+          this.quill.insertText(range.index, text, 'user');
+          this.quill.setSelection(range.index + text.length);
+        }
+      }
+    },
+
+    keyboard: {
+      bindings: {
+        tab: {
+          key: 9,
+          handler: function(range, context) {
+            if (context.format.list || context.format.blockquote || context.format['code-block']) {
+              return true; 
+            }
+            this.quill.insertText(range.index, '    ');
+            this.quill.setSelection(range.index + 4);
+            return false;
+          }
+        }
+      }
+    }
   }
 });
 quill.on('text-change', function() {
@@ -657,13 +690,43 @@ var quillEn = new Quill('#editor-en-container', {
   theme: 'snow',
   placeholder: 'Write English content here (supports formatting)...',
   modules: {
-    toolbar: [
-      [{ 'header': [1, 2, 3, 4, false] }],
-      ['bold', 'italic', 'underline', 'strike'],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      ['link', 'image', 'blockquote', 'code-block'],
-      ['clean']
-    ]
+    toolbar: {
+      container: [
+        [{ 'header': [1, 2, 3, 4, false] }],
+        [{ 'size': ['small', false, 'large', 'huge'] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'color': [] }, { 'background': [] }],
+        [{ 'script': 'sub'}, { 'script': 'super' }],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }, { 'indent': '-1'}, { 'indent': '+1' }],
+        [{ 'align': [] }],
+        ['link', 'image', 'video', 'blockquote', 'code-block', 'spoiler'],
+        ['clean']
+      ],
+      handlers: {
+        'spoiler': function() {
+          const range = this.quill.getSelection(true);
+          const text = '\n[spoiler title="Hidden Title"]\n\nHidden content...\n\n[/spoiler]\n';
+          this.quill.insertText(range.index, text, 'user');
+          this.quill.setSelection(range.index + text.length);
+        }
+      }
+    },
+
+    keyboard: {
+      bindings: {
+        tab: {
+          key: 9,
+          handler: function(range, context) {
+            if (context.format.list || context.format.blockquote || context.format['code-block']) {
+              return true; 
+            }
+            this.quill.insertText(range.index, '    ');
+            this.quill.setSelection(range.index + 4);
+            return false;
+          }
+        }
+      }
+    }
   }
 });
 quillEn.on('text-change', function() {

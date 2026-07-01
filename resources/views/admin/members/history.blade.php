@@ -56,8 +56,13 @@
     </table>
   </div>
   @if($histories->hasPages())
-    <div style="padding: 16px 20px; border-top: 1px solid var(--border);">
-      {{ $histories->links() }}
+    <div class="pagination">
+      <div class="pagination-info">
+        แสดง {{ $histories->firstItem() }}–{{ $histories->lastItem() }} จาก {{ $histories->total() }} รายการ
+      </div>
+      <div class="pagination-links">
+        {{ $histories->links('admin.partials.pagination') }}
+      </div>
     </div>
   @endif
 </div>

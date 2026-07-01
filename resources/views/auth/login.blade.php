@@ -248,10 +248,10 @@
           </div>
 
           <!-- Remember + Forgot -->
-          <div class="auth-options">
-            <label class="auth-checkbox">
+          <div class="auth-options" style="justify-content: flex-end;">
+            {{-- <label class="auth-checkbox">
               <input type="checkbox" name="remember"> จดจำฉัน
-            </label>
+            </label> --}}
             <a href="javascript:void(0)" onclick="showForgotPasswordForm()" class="auth-forgot">ลืมรหัสผ่าน?</a>
           </div>
 
@@ -434,17 +434,20 @@ async function sendOtp(e) {
   if(!email) return;
 
   btn.disabled = true;
-  btn.innerHTML = 'กำลังส่ง OTP...';
+  const originalText = btn.innerHTML;
+  btn.innerHTML = 'กำลังตรวจสอบความปลอดภัย...';
 
-  try {
-    const res = await fetch('{{ route("txec.password.send-otp", app()->getLocale()) }}', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-      },
-      body: JSON.stringify({ email: email })
-    });
+  const sendRequest = async (token = '') => {
+    btn.innerHTML = 'กำลังส่ง OTP...';
+    try {
+      const res = await fetch('{{ route("txec.password.send-otp", app()->getLocale()) }}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ email: email, 'g-recaptcha-response': token })
+      });
     
     const data = await res.json();
     
@@ -472,15 +475,32 @@ async function sendOtp(e) {
       });
     }
   } catch (err) {
-    Swal.fire({
-      icon: 'error',
-      title: 'ข้อผิดพลาดระบบ',
-      text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้',
-      confirmButtonColor: '#bf1319'
-    });
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = 'รับรหัส OTP';
+      Swal.fire({
+        icon: 'error',
+        title: 'ข้อผิดพลาดระบบ',
+        text: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้',
+        confirmButtonColor: '#bf1319'
+      });
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+    }
+  }; // end sendRequest
+
+  if (typeof grecaptcha !== 'undefined' && '{{ config('services.recaptcha.site_key') }}') {
+      grecaptcha.ready(function() {
+          grecaptcha.execute('{{ config('services.recaptcha.site_key') }}', {action: 'forgot_password'}).then(function(token) {
+              sendRequest(token);
+          }).catch(function(error) {
+              btn.disabled = false;
+              btn.innerHTML = originalText;
+              if (typeof Swal !== 'undefined') {
+                  Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การตรวจสอบล้มเหลว', text: 'ไม่สามารถยืนยันตัวตนผ่าน reCAPTCHA ได้', showConfirmButton: false, timer: 5000 });
+              }
+          });
+      });
+  } else {
+      sendRequest();
   }
 }
 
@@ -552,6 +572,55 @@ async function resetPassword(e) {
     btn.innerHTML = 'รีเซ็ตรหัสผ่าน';
   }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'กำลังตรวจสอบ...';
+            
+            if (typeof grecaptcha !== 'undefined' && '{{ config('services.recaptcha.site_key') }}') {
+                grecaptcha.ready(function() {
+                    grecaptcha.execute('{{ config('services.recaptcha.site_key') }}', {action: 'login'}).then(function(token) {
+                        let input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'g-recaptcha-response';
+                        input.value = token;
+                        loginForm.appendChild(input);
+                        
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                toast: true,
+                                position: 'top-end',
+                                icon: 'success',
+                                title: 'ตรวจสอบระบบความปลอดภัยสำเร็จ',
+                                showConfirmButton: false,
+                                timer: 2000
+                            });
+                        }
+                        
+                        setTimeout(function() {
+                            loginForm.submit();
+                        }, 500);
+                    }).catch(function(error) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalText;
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'การตรวจสอบล้มเหลว', text: 'ไม่สามารถยืนยันตัวตนผ่าน reCAPTCHA ได้', showConfirmButton: false, timer: 5000 });
+                        }
+                    });
+                });
+            } else {
+                loginForm.submit();
+            }
+        });
+    }
+});
 </script>
+<script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}"></script>
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 @endsection

@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        require_once app_path('Helpers/ShortcodeHelper.php');
+
         \Illuminate\Support\Facades\Gate::before(function ($user, $ability) {
             return $user->hasRole('super_admin') ? true : null;
         });
@@ -45,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
                     echo \$mins . ' นาที';
                 }
             ?>";
+        });
+
+        \Illuminate\Support\Facades\Blade::directive('parseShortcodes', function ($expression) {
+            return "<?php echo \\App\\Helpers\\ShortcodeHelper::parse($expression); ?>";
         });
     }
 }

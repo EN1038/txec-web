@@ -264,7 +264,7 @@
     <div class="container">
       <h2 class="section-title">โควต้าบริการแต่ละแพ็คเกจ</h2>
       <p class="section-subtitle">ดูจำนวนบริการที่เลือกได้ใน Step 1–3 ตามแต่ละ Tier</p>
-      <div style="background:#fff;border-radius:14px;overflow:hidden;border:1px solid #E5E7EB;box-shadow:0 2px 20px rgba(27,58,140,0.08);margin-bottom:48px;overflow-x:auto;">
+      <div style="margin-top: 32px; background:#fff;border-radius:14px;overflow:hidden;border:1px solid #E5E7EB;box-shadow:0 2px 20px rgba(27,58,140,0.08);margin-bottom:48px;overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;min-width:700px;">
           <thead>
             <tr style="background:var(--navy);color:#fff;">
