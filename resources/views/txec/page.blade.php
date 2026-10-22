@@ -49,7 +49,7 @@
                                     @endforeach
                                 </select>
                             @elseif($field->type === 'html_script')
-                                {!! $field->options !!}
+                                <div class="script-embed-card">{!! $field->options !!}</div>
                             @endif
                         </div>
                     @endforeach

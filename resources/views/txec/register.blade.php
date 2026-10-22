@@ -361,7 +361,7 @@
                 $ph = $placeholderMap[$field->name] ?? '';
               @endphp
               @if($field->type === 'html_script')
-                <div class="full" style="margin-bottom: 15px;">
+                <div class="form-group full script-embed-card">
                     {!! $field->options !!}
                 </div>
               @else

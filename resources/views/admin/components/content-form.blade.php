@@ -124,6 +124,18 @@
   
   .ql-container { font-family: 'Sarabun', sans-serif; font-size: 15px; border-radius: 0 0 12px 12px; min-height: 400px; background: var(--bg-card); }
   .ql-toolbar { border-radius: 12px 12px 0 0; background: var(--bg-card); font-family: 'Sarabun', sans-serif; }
+  .ql-snow .ql-editor pre.ql-syntax {
+    background-color: #111111;
+    color: #f3f4f6;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
   
   .lang-mode-parallel { display: flex; flex-direction: column; gap: 40px; }
   .lang-mode-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }

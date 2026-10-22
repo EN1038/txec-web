@@ -36,4 +36,10 @@ return [
         'secret_key' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
+    'taximail' => [
+        'api_key' => env('TAXIMAIL_API_KEY'),
+        'secret_key' => env('TAXIMAIL_SECRET_KEY'),
+        'group' => env('TAXIMAIL_GROUP', 'Welcome'),
+    ],
+
 ];

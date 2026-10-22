@@ -53,7 +53,7 @@
             @endphp
 
             @if($field->type === 'html_script')
-                {!! $field->options !!}
+                <div class="script-embed-card">{!! $field->options !!}</div>
                 @continue
             @endif
 
@@ -112,7 +112,7 @@
             @foreach($form->customFields as $field)
                 
                 @if($field->type === 'html_script')
-                    <div class="dynamic-field-html-script" style="margin-bottom: 20px;">
+                    <div class="dynamic-field-html-script script-embed-card">
                         {!! $field->options !!}
                     </div>
                 @else

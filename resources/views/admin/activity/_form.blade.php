@@ -497,6 +497,18 @@
   .ql-container { font-family: 'Sarabun', sans-serif; font-size: 15px; border-radius: 0 0 10px 10px; min-height: 300px; background: #fff; border: 1.5px solid #E5E7EB; border-top: none; }
   .ql-toolbar { border-radius: 10px 10px 0 0; background: #f9fafb; font-family: 'Sarabun', sans-serif; border: 1.5px solid #E5E7EB; }
   .ql-editor { min-height: 300px; }
+  .ql-snow .ql-editor pre.ql-syntax {
+    background-color: #111111;
+    color: #f3f4f6;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
 /* ── EDITOR LAYOUT ── */
 .editor-wrap {
   display: grid;

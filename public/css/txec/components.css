@@ -240,3 +240,38 @@
     0% { opacity: 0; transform: translateY(-10px); }
     100% { opacity: 1; transform: translateY(0); }
 }
+
+/* Quill code blocks on public pages (editor theme class is not present) */
+.article-content pre,
+.article-content pre.ql-syntax,
+.section-body pre,
+.section-body pre.ql-syntax,
+.ql-editor pre.ql-syntax {
+    background: #111111 !important;
+    color: #f3f4f6 !important;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+/* HTML / Script field injected from the form builder */
+.script-embed-card {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    min-height: 50px;
+}
+.form-grid > .script-embed-card,
+.form-group.script-embed-card {
+    grid-column: 1 / -1;
+}

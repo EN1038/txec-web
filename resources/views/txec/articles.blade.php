@@ -304,7 +304,7 @@
     
     @if($public->hasPages())
     <div class="pagination-wrap" style="margin-top: 40px;">
-      {{ $public->appends(request()->except('public_page'))->links('vendor.pagination.custom') }}
+      {{ $public->appends(array_merge(request()->except('public_page'), ['tab' => 'public']))->links('txec.partials.pagination') }}
     </div>
     @endif
   </div>
@@ -370,7 +370,7 @@
 
     @if($exclusive->hasPages())
     <div class="pagination-wrap" style="margin-top: 40px;">
-      {{ $exclusive->appends(request()->except('exclusive_page'))->links('vendor.pagination.custom') }}
+      {{ $exclusive->appends(array_merge(request()->except('exclusive_page'), ['tab' => 'exclusive']))->links('txec.partials.pagination') }}
     </div>
     @endif
   </div>
@@ -378,7 +378,7 @@
   <!-- ════ TAB 3: NEWS ════ -->
   <div class="tab-panel" id="panel-news">
     @php
-      function getNewsCategoryStyle($catName) {
+      $getNewsCategoryStyle = function ($catName) {
         $name = strtoupper(trim($catName));
         if (str_contains($name, 'GLOBAL') || str_contains($name, 'ทั่วโลก')) {
           return ['color' => '#3b82f6', 'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>'];
@@ -394,14 +394,14 @@
         }
         // Default
         return ['color' => '#1a237e', 'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>'];
-      }
+      };
     @endphp
     
     <div class="news-list" id="list-news">
       @foreach($newsItems as $index => $news)
       @php
         $catName = $news->category->name_th ?? 'NEWS';
-        $style = getNewsCategoryStyle($catName);
+        $style = $getNewsCategoryStyle($catName);
         $globalIndex = ($newsItems->currentPage() - 1) * $newsItems->perPage() + $index + 1;
       @endphp
       <a href="{{ route('txec.news.detail', $news->frontend_slug) }}" class="news-item" data-category="{{ $catName }}">
@@ -459,7 +459,7 @@
 
     @if($newsItems->hasPages())
     <div class="pagination-wrap" style="margin-top: 40px;">
-      {{ $newsItems->appends(request()->except('news_page'))->links('vendor.pagination.custom') }}
+      {{ $newsItems->appends(array_merge(request()->except('news_page'), ['tab' => 'news']))->links('txec.partials.pagination') }}
     </div>
     @endif
   </div>

@@ -193,7 +193,7 @@ class TxecController extends Controller
         $public = (clone $query); // Include both public and exclusive in 'All Articles' tab
         $public = $public->orderBy($orderByCol, $orderByDir)->paginate(6, ['*'], 'public_page');
 
-        $newsQuery = \App\Models\Article::with('category')
+        $newsQuery = \App\Models\Article::with(['category', 'tags'])
             ->where('status', 'published')
             ->where('content_type', 'news');
             
@@ -496,6 +496,12 @@ class TxecController extends Controller
         $sessionData['email_verified_at'] = now();
         $member = \App\Models\Member::create($sessionData);
 
+        try {
+            $this->sendRegistrationSuccessMail($sessionData);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Registration success mail failed: ' . $e->getMessage());
+        }
+
         // --- Send to Google Sheets and HubSpot ---
         try {
             $interests = $sessionData['selected_interests'] ?? [];
@@ -584,6 +590,56 @@ class TxecController extends Controller
             'message' => 'ลงทะเบียนสำเร็จ และเข้าสู่ระบบเรียบร้อยแล้ว',
             'redirect' => $redirectUrl,
         ]);
+    }
+
+    private function sendRegistrationSuccessMail(array $sessionData): void
+    {
+        $apiKey = config('services.taximail.api_key');
+        $secretKey = config('services.taximail.secret_key');
+        if (!$apiKey || !$secretKey) {
+            throw new \RuntimeException('Taximail API credentials are not configured');
+        }
+
+        $login = \Illuminate\Support\Facades\Http::asForm()->post('https://api.taximail.com/v2/user/login', [
+            'api_key' => $apiKey,
+            'secret_key' => $secretKey,
+        ]);
+        $sessionId = $login->json('data.session_id');
+        if (!$sessionId) {
+            throw new \RuntimeException('Taximail login failed: ' . $login->body());
+        }
+
+        $fromEmail = config('mail.from.address');
+        $fromName = config('mail.from.name') ?: 'TXEC';
+        $toName = trim((string) ($sessionData['name'] ?? ''));
+        if ($toName === '') {
+            $toName = trim(($sessionData['firstname'] ?? '') . ' ' . ($sessionData['lastname'] ?? ''));
+        }
+        if ($toName === '') {
+            $toName = $sessionData['email'];
+        }
+
+        $response = \Illuminate\Support\Facades\Http::asForm()->post('https://api.taximail.com/v2/transactional', [
+            'session_id' => $sessionId,
+            'message_id' => 'txec_' . uniqid(),
+            'transactional_group_name' => config('services.taximail.group', 'Welcome'),
+            'subject' => 'ลงทะเบียน TXEC สำเร็จ',
+            'to_name' => $toName,
+            'to_email' => $sessionData['email'],
+            'from_name' => $fromName,
+            'from_email' => $fromEmail,
+            'reply_name' => $fromName,
+            'reply_email' => $fromEmail,
+            'template_key' => '180246ac875a9e731a',
+            'content_html' => '',
+            'content_plain' => '',
+            'report_type' => 'Full',
+        ]);
+
+        $status = $response->json('status');
+        if (!$response->successful() || $status === 'error') {
+            throw new \RuntimeException('Taximail send failed: ' . $response->body());
+        }
     }
 
     public function resendOtp()
